@@ -67,3 +67,48 @@ export function airProviderUrl(city: City) {
   });
   return `https://air-quality-api.open-meteo.com/v1/air-quality?${params}`;
 }
+
+/** Validate a browser-supplied reading. This checks shape/freshness, not provenance. */
+export function validateDisplayedAir(
+  value: unknown,
+  city: City,
+  now = Date.now() / 1000,
+): AirData | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  if (
+    v.city !== city ||
+    v.source !== "live" ||
+    !validAQI(v.aqi) ||
+    typeof v.time !== "number" ||
+    !Number.isFinite(v.time) ||
+    v.time < now - 7200 ||
+    v.time > now + 300 ||
+    !Array.isArray(v.hours) ||
+    v.hours.length > 48
+  )
+    return null;
+  const hours: AirData["hours"] = [];
+  for (const entry of v.hours) {
+    if (
+      !entry ||
+      typeof entry !== "object" ||
+      typeof entry.time !== "number" ||
+      !Number.isFinite(entry.time) ||
+      !validAQI(entry.aqi)
+    )
+      return null;
+    if (entry.time >= now && entry.time <= now + 86400)
+      hours.push({ time: entry.time, aqi: Math.round(entry.aqi) });
+  }
+  return {
+    city,
+    source: "live",
+    aqi: Math.round(v.aqi),
+    time: v.time,
+    fetchedAt: Math.floor(now),
+    pm25: pollutant(v.pm25),
+    pm10: pollutant(v.pm10),
+    hours: hours.sort((a, b) => a.time - b.time),
+  };
+}

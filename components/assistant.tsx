@@ -72,6 +72,7 @@ export function Assistant({
           question: text,
           profile,
           source: air.source,
+          reading: air.source === "live" ? air : undefined,
           demoAQI: sample,
           useAI,
         }),
@@ -127,6 +128,7 @@ export function Assistant({
           "How can I improve air at home?",
           "When should I go outside?",
           "How can my community help?",
+          "How should my family handle winter smog?",
         ].map((text) => (
           <button
             key={text}
@@ -158,7 +160,7 @@ export function Assistant({
             <p className="question-bubble">{m.question}</p>
             <span className="response-label">
               {m.mode === "ai"
-                ? "Gemini AI · check alongside your plan"
+                ? "Gemini AI · based on the displayed estimate"
                 : m.mode === "safety"
                   ? "Urgent safety guidance"
                   : "Guided response · not generated AI"}

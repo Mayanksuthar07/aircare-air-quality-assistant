@@ -33,7 +33,9 @@ For a quick evaluation: open **Explore → A high-pollution day**, choose **Pers
 - Current US AQI, PM2.5 and PM10 model estimates for eight Indian cities.
 - Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
 - Instant plans based on pollution category, household sensitivity, travel mode, and budget.
-- Four action areas: outdoor routine, indoor air, travel, and community; each includes its reasoning and qualitative impact.
+- Four action areas: outdoor routine, indoor air, travel, and community; each visibly explains its expected effect, distinguishing exposure from emissions.
+- An expandable winter-smog routine covers leaving home, essential trips, and safe indoor heating.
+- Larger status text and explicit reading/fetch timestamps make live estimates and samples easier to distinguish.
 - Plan checkmarks, copy-to-clipboard, and a downloadable plain-text plan with source links.
 - Clearly labeled fictional scenarios, explicit upstream outage state, and rejection of stale readings.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
@@ -47,7 +49,7 @@ For a quick evaluation: open **Explore → A high-pollution day**, choose **Pers
 4. Sensitive households receive stricter activity guidance. Hazardous/very unhealthy conditions move exercise indoors. Active travel is not encouraged when the plan calls for reduced exertion.
 5. Forecast selection excludes past hours, hours beyond the next 24 hours, and hours outside the selected daytime window. The lowest remaining value is described as **lower**, never automatically **safe**.
 6. No-cost budgets prioritize source control and cleaning. Other budgets may include properly sized HEPA filtration. Commute advice balances emissions and personal exposure; the app invents no quantified health, AQI, or carbon reduction.
-7. Guided answers run locally. When enabled, the optional AI route independently fetches and validates its reading and computes the deterministic plan. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
+7. Guided answers run locally. When enabled, the optional AI route validates the displayed browser reading for type, supported city, AQI range, forecast bounds, and freshness, then independently computes the plan. The server does not independently verify that reading’s provenance. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
 
 ## Generative AI
 
@@ -64,9 +66,9 @@ For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two val
 | File                    | Responsibility                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `lib/air.ts`            | Types, city allowlist, AQI classification, planner, forecast selection, guided responses |
-| `lib/air-data.ts`       | Shared provider URL and strict reading parser                                            |
+| `lib/routines.ts`       | Forecast-aware winter-smog routines                                                      |
+| `lib/air-data.ts`       | Shared provider URL, strict parser, and browser context validation                       |
 | `lib/air-client.ts`     | Browser loading, 15-minute city cache, and provider cooldown                             |
-| `lib/air-service.ts`    | Provider fetching, parsing, bounded cache and request coalescing                         |
 | `app/api/air/route.ts`  | Allowlisted redirect to the official public data API                                     |
 | `app/api/chat/route.ts` | Request validation, rate limits, bounded input, AI prompt and fallback                   |
 | `app/page.tsx`          | Main page navigation and overview                                                        |
@@ -92,6 +94,8 @@ node scripts/api-smoke.mjs http://127.0.0.1:5173
 
 The HTTP smoke check follows the official data redirect and requires a fresh live reading; provider outages intentionally fail that check.
 
+Tests also cover context sanitization, rejection of stale/future AI readings, winter routines, travel intent and distinct impacts. HTTP checks exercise the chat rate limit.
+
 Tests cover fixed redirect destinations, urgent handling before provider access, every category boundary, invalid and stale provider data, null forecast points, time windows, household sensitivity, hazardous-air travel advice, budget differences, fictional-data labeling, profile validation, guided intent routing, and urgent symptom handling. GitHub Actions runs tests, TypeScript checks, and the production build.
 
 ## Security and privacy
@@ -101,7 +105,7 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 - Fixed upstream URLs and city allowlisting prevent arbitrary URL fetches.
 - The chat endpoint checks origin, JSON content type, schema, question length (1,000 characters), and streamed request size (8 KB).
 - For the server chat API, an 8-requests/minute per-IP limiter and bounded 1,000-entry map provide best-effort per-isolate abuse control. **This is not a distributed quota.** Set provider spending limits; use a durable gateway limit before a large public rollout.
-- The browser caches up to eight cities for 15 minutes, rejects stale readings, and respects provider retry delays. The optional AI route has its own bounded cache, coalescing, and upstream timeouts. No automatic retry loop runs.
+- The browser caches up to eight cities for 15 minutes, rejects stale readings, and respects provider retry delays. The optional AI uses a validated snapshot of the displayed estimate and a timed server-side Gemini call; it does not repeat the provider request from a shared hosting IP. No automatic retry loop runs.
 - No secrets, dependency directories, generated builds, or demo videos belong in the submission repository.
 - Sample scenarios are not medical facts. General environmental guidance cannot diagnose symptoms or determine individual safety. Prompt instructions reduce, but do not eliminate, AI errors.
 
@@ -109,6 +113,7 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 
 - **US EPA AQI, not Indian CPCB AQI.** Both the interface and exports identify the scale. Values should not be compared directly with a CPCB AQI number.
 - Open-Meteo/CAMS supplies model estimates, not live ground-station measurements. Global model resolution is approximately 45 km; neighbourhood conditions can differ.
+- AI context is browser-supplied and validated, not independently authenticated. The UI labels generated answers as based on the displayed estimate. No arbitrary text fields from the reading enter the prompt.
 - No indoor sensor data is available. The app never claims to know indoor AQI or air-exposure reductions.
 - All supported cities use IST. The default is New Delhi; choosing a city does not request geolocation permission.
 - Preferences and checkmarks are held in memory and reset on reload. Guided chat stays on the page. Optional AI sends current context only, without conversation history. Each question is independent.
@@ -121,6 +126,8 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 - [AirNow AQI basics](https://www.airnow.gov/aqi/aqi-basics/): US EPA categories.
 - [AirNow air quality and health](https://www.airnow.gov/air-quality-and-health/): activity guidance.
 - [EPA indoor air and changing outdoor environments](https://www.epa.gov/indoor-air-quality-iaq/indoor-air-quality-and-changing-outdoor-environments): indoor/outdoor tradeoffs.
+- [EPA winter weather and indoor air](https://www.epa.gov/emergencies-iaq/winter-weather-and-indoor-air-quality): heating and ventilation precautions.
+- [EPA idle-free schools toolkit](https://www.epa.gov/schools/idle-free-schools-toolkit-healthy-school-environment): community anti-idling actions.
 - [Gemini generateContent reference](https://ai.google.dev/api/generate-content): optional runtime AI integration.
 
 Data attribution: Open-Meteo and CAMS. Original UI illustration is authored SVG; no downloaded stock imagery or video is bundled.

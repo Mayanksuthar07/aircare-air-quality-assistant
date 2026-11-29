@@ -70,6 +70,29 @@ const emergency = await send({
   question: "I have chest pain",
 });
 assert.equal((await emergency.json()).mode, "safety");
+const reading = {
+  city: "delhi",
+  source: "live",
+  aqi: live.us_aqi,
+  time: live.time,
+  pm25: live.pm2_5,
+  pm10: live.pm10,
+  hours: [],
+};
+const contextual = await send({ ...payload, source: "live", reading });
+assert.equal(contextual.status, 200);
+assert.equal((await contextual.json()).mode, "guided");
+const stale = await send({
+  ...payload,
+  source: "live",
+  reading: { ...reading, time: Date.now() / 1000 - 8000 },
+});
+assert.equal(stale.status, 400);
+assert.equal(
+  (await send(payload)).status,
+  429,
+  "The ninth same-minute request must be rate limited",
+);
 console.log(
   "HTTP contract, validation, and safety checks passed. AI configured:",
   config.aiAvailable,

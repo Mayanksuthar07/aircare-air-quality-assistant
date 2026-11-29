@@ -13,7 +13,7 @@ Built AirCare, an Urban Air Quality Assistant for Indian households. It combines
 OpenAI Codex was used to implement the application, develop and run tests, debug the interface, and prepare documentation. The application includes a server-side Google Gemini integration for contextual air-quality explanations, but it is not active without deployment credentials. The running fallback is deterministic and clearly labeled rules-based; it is not presented as generated AI.
 
 **After a live Gemini response is verified:**
-OpenAI Codex was used for implementation, tests, debugging, and documentation. Google Gemini is used server-side to explain the user's air-quality plan and answer questions about commute, indoor air, and daily routines. The model receives validated AQI data, selected preferences, and an independently computed plan. Keys stay on the server; users opt in to sending context to Google. Deterministic rules provide core decisions and a clearly labeled fallback when AI is unavailable.
+OpenAI Codex was used for implementation, tests, debugging, and documentation. Google Gemini is used server-side to explain the user's air-quality plan and answer questions about commute, indoor air, and daily routines. The model receives the displayed AQI estimate, validated for shape and freshness, selected preferences, and a server-computed plan. Keys stay on the server; users opt in to sending context to Google. Deterministic rules provide core decisions and a clearly labeled fallback when AI is unavailable.
 
 ## LinkedIn draft — review before posting
 

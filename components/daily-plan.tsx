@@ -9,6 +9,7 @@ import {
   TramFront,
   Users,
   ShieldCheck,
+  Leaf,
 } from "lucide-react";
 import {
   CITIES,
@@ -16,7 +17,15 @@ import {
   category,
   type Action,
   type AirData,
+  type Profile,
 } from "../lib/air";
+import { WinterRoutine } from "./winter-routine";
+const impactLabels = {
+  activity: "Less exposure",
+  home: "Cleaner indoor air",
+  travel: "Your travel impact",
+  community: "Shared benefit",
+};
 const icons = {
   activity: Footprints,
   home: House,
@@ -32,12 +41,14 @@ export function DailyPlan({
   done,
   toggleDone,
   personalize,
+  profile,
 }: {
   air: AirData | null;
   plan: Action[];
   done: string[];
   toggleDone: (id: string) => void;
   personalize: () => void;
+  profile: Profile;
 }) {
   const [feedback, setFeedback] = useState("");
   async function copy() {
@@ -137,10 +148,29 @@ export function DailyPlan({
                   </div>
                   <h2>{item.title}</h2>
                   <p>{item.detail}</p>
+                  <div className="action-effect">
+                    <span>
+                      <Leaf size={16} />
+                      {impactLabels[item.kind]}
+                    </span>
+                    <p>{item.impact}</p>
+                  </div>
                   <details>
                     <summary>Why this helps</summary>
                     <p>{item.reason}</p>
-                    <p>{item.impact}</p>
+                    <a
+                      href={
+                        item.kind === "home"
+                          ? SOURCES.indoor
+                          : item.kind === "community"
+                            ? SOURCES.community
+                            : SOURCES.activity
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Read the guidance
+                    </a>
                   </details>
                 </article>
               );
@@ -154,6 +184,11 @@ export function DailyPlan({
           <p>Choose a city on Today, or try a sample in Explore.</p>
         </div>
       )}
+      {air && <WinterRoutine air={air} profile={profile} />}
+      <p className="small-note">
+        Expected effects describe how choices can help. They are not measured
+        pollution savings or proof that air is safe.
+      </p>
       <p className="small-note">
         Checkmarks stay in this visit only. Updating your city or preferences
         starts a fresh plan.

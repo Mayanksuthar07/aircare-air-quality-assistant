@@ -224,7 +224,11 @@ export default function Home() {
                       {CITIES[city].name}
                     </span>
                     <span className="data-tag">
-                      {air?.source === "demo" ? "SAMPLE" : "MODEL ESTIMATE"}
+                      {air?.source === "demo"
+                        ? "SAMPLE"
+                        : air
+                          ? "LIVE MODEL"
+                          : "CHECKING"}
                     </span>
                   </div>
                   <div className="aqi-circle">
@@ -244,10 +248,16 @@ export default function Home() {
                       "Check live data or try a sample scenario."}
                   </p>
                   <div className="reading-time">
-                    {air ? `${timeLabel(air.time, true)} IST` : ""}
+                    {air ? `Valid ${timeLabel(air.time, true)} IST` : ""}
                     {air?.source === "live" && " · Open-Meteo / CAMS"}
                     {air?.source === "demo" && " · Fictional example"}
                   </div>
+                  {air?.source === "live" && (
+                    <p className="freshness-note">
+                      Fetched {timeLabel(air.fetchedAt)} IST · cached up to 15
+                      min
+                    </p>
+                  )}
                   <details className="reading-details">
                     <summary>Pollutants & data details</summary>
                     <div>
@@ -418,6 +428,7 @@ export default function Home() {
               key={contextVersion}
               air={air}
               plan={plan}
+              profile={profile}
               done={done}
               toggleDone={state.toggleDone}
               personalize={() => setPreferences(true)}

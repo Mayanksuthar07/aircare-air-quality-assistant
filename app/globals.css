@@ -288,7 +288,7 @@ main {
   background: transparent;
 }
 .country-label {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   color: #778576;
   border-left: 1px solid #cdd8cc;
@@ -402,7 +402,7 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #657d68;
@@ -476,7 +476,7 @@ main {
   font-weight: 600;
 }
 .data-tag {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: #6c806f;
   padding: 4px 6px;
@@ -498,7 +498,7 @@ main {
   justify-content: center;
 }
 .aqi-circle > span:first-child {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.13em;
   font-weight: 600;
   color: #6b7d6a;
@@ -511,7 +511,7 @@ main {
   font-variant-numeric: tabular-nums;
 }
 .aqi-circle > span:last-child {
-  font-size: 10px;
+  font-size: 12px;
   color: #778675;
 }
 .condition {
@@ -539,7 +539,7 @@ main {
   line-height: 1.5;
 }
 .reading-time {
-  font-size: 10px;
+  font-size: 12px;
   color: #71806e;
 }
 .reading-details {
@@ -662,7 +662,7 @@ main {
   color: #88705b;
 }
 .quick-label {
-  font-size: 10px;
+  font-size: 12px;
   color: #71836b;
   letter-spacing: 0.1em;
   font-weight: 700;
@@ -783,7 +783,7 @@ main {
   letter-spacing: -1px;
 }
 .hour-band {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--band-ink);
   line-height: 1.5;
   min-height: 34px;
@@ -950,7 +950,7 @@ th {
   margin-bottom: 21px;
 }
 .tag {
-  font-size: 11px;
+  font-size: 12px;
   color: #687d5c;
   background: #f4f7ef;
   border: 1px solid #e5ebde;
@@ -1044,7 +1044,7 @@ th {
   gap: 8px;
 }
 .compare-location > span {
-  font-size: 11px;
+  font-size: 12px;
   color: #78896d;
   margin-left: auto;
 }
@@ -1252,7 +1252,7 @@ footer > button:not(.brand-button) {
   text-underline-offset: 4px;
 }
 footer > span {
-  font-size: 11px;
+  font-size: 12px;
   color: #76866c;
   width: 100%;
   text-align: right;
@@ -1379,7 +1379,7 @@ footer > span {
   margin-top: 6px;
 }
 .mode-label {
-  font-size: 11px;
+  font-size: 12px;
   color: #59774a;
   background: #edf4e4;
   border: 1px solid #dae6cf;
@@ -1437,7 +1437,7 @@ footer > span {
 }
 .response-label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #728561;
   margin: 14px 0 8px;
 }
@@ -1563,7 +1563,7 @@ footer > span {
     padding: 14px 11px;
   }
   .hour-band {
-    font-size: 10px;
+    font-size: 12px;
   }
   .assistant-banner {
     padding: 25px;
@@ -1633,14 +1633,14 @@ footer > span {
     font-size: 16px;
   }
   .hero-copy .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
   }
   .hero-actions {
     flex-direction: column;
     align-items: flex-start;
   }
   .hero-trust {
-    font-size: 10px;
+    font-size: 12px;
   }
   .reading-card {
     padding: 17px;
@@ -1667,7 +1667,7 @@ footer > span {
     font-size: 12px;
   }
   .reading-time {
-    font-size: 9px;
+    font-size: 12px;
   }
   .quick-card-grid {
     gap: 12px;
@@ -1679,7 +1679,7 @@ footer > span {
     font-size: 18px;
   }
   .quick-label {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.06em;
   }
   .quick-card > p {
@@ -1692,7 +1692,7 @@ footer > span {
     font-size: 24px;
   }
   .section-heading .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
   }
   .hour-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1854,7 +1854,7 @@ footer > span {
     line-height: 1.06;
   }
   .hero-copy .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.11em;
   }
   .hero-copy > p {
@@ -1874,7 +1874,7 @@ footer > span {
     min-height: 42px;
   }
   .hero-trust {
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 15px;
   }
   .landscape {
@@ -1921,16 +1921,16 @@ footer > span {
     font-size: 51px;
   }
   .aqi-circle > span:first-child {
-    font-size: 9px;
+    font-size: 12px;
   }
   .aqi-circle > span:last-child {
-    font-size: 9px;
+    font-size: 12px;
   }
   .condition {
     grid-column: 2;
     align-self: end;
     justify-self: start;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.5;
     padding: 4px 8px;
   }
@@ -1945,7 +1945,7 @@ footer > span {
   }
   .reading-time {
     grid-column: 2;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.6;
     align-self: start;
   }
@@ -1965,7 +1965,7 @@ footer > span {
     font-size: 25px;
   }
   .section-heading .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.08em;
   }
   .section-heading .text-button {
@@ -1987,7 +1987,7 @@ footer > span {
   }
   .quick-label {
     margin-top: 0;
-    font-size: 9px;
+    font-size: 12px;
   }
   .quick-card h3 {
     margin-top: 5px;
@@ -2019,7 +2019,7 @@ footer > span {
     gap: 5px;
   }
   .preset-buttons button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 9px 10px;
   }
   .preset-buttons .preset-custom {
@@ -2033,7 +2033,7 @@ footer > span {
     gap: 9px;
   }
   .quiet-label {
-    font-size: 11px;
+    font-size: 12px;
   }
   .hour-strip {
     gap: 8px;
@@ -2049,7 +2049,7 @@ footer > span {
     font-size: 28px;
   }
   .hour-band {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 30px;
   }
   .forecast-insight {
@@ -2108,7 +2108,7 @@ footer > span {
     font-size: 16px;
   }
   .page-heading .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 0.08em;
   }
   .plan-toolbar {
@@ -2240,7 +2240,7 @@ footer > span {
     padding-top: 26px;
   }
   footer > span {
-    font-size: 10px;
+    font-size: 12px;
     text-align: left;
   }
   .modal {
@@ -2263,7 +2263,7 @@ footer > span {
     font-size: 17px;
   }
   .assistant-intro p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .assistant-intro .feature-icon {
     width: 39px;
@@ -2298,7 +2298,7 @@ footer > span {
     padding: 9px 7px;
   }
   .small-note {
-    font-size: 11px;
+    font-size: 12px;
   }
   .preferences .small-note {
     font-size: 12px;
@@ -2336,11 +2336,11 @@ footer > span {
     gap: 7px;
   }
   .hero-actions .button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 10px;
   }
   .preset-buttons .preset-custom {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2350,5 +2350,213 @@ footer > span {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Readable status and choice-to-effect explanations. */
+.reading-advice {
+  font-size: 16px;
+}
+.reading-time {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.freshness-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #536b5e;
+  margin-top: 5px;
+  grid-column: 1/-1;
+}
+.condition {
+  font-size: 14px;
+}
+.quick-label,
+.eyebrow {
+  font-size: 12px;
+}
+.quick-link,
+.preset-buttons button,
+.hour-band {
+  font-size: 14px;
+}
+.hour-band {
+  min-height: 42px;
+}
+.action-effect {
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: #edf5e9;
+  border-left: 3px solid #67935b;
+  border-radius: 0 10px 10px 0;
+}
+.action-effect > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: #345d35;
+}
+.action-effect > p {
+  font-size: 16px;
+  line-height: 1.65;
+  margin-top: 8px;
+  color: #405b3c;
+}
+.plan-card details a {
+  display: inline-block;
+  font-size: 14px;
+  margin-top: 10px;
+  color: #345d35;
+}
+.winter-routine {
+  margin-top: 26px;
+  border: 1px solid #cbdde0;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #edf5f3, #f6f9f4);
+  overflow: hidden;
+}
+.winter-routine > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 23px 26px;
+}
+.winter-routine > summary::-webkit-details-marker {
+  display: none;
+}
+.winter-routine > summary > span:nth-child(2) {
+  flex: 1;
+}
+.winter-routine > summary strong {
+  display: block;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.winter-routine > summary small {
+  display: block;
+  font-size: 14px;
+  color: #526e68;
+  margin-top: 5px;
+}
+.winter-routine[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.winter-icon {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #d8e9e7;
+  color: #356e6b;
+}
+.winter-content {
+  padding: 0 26px 25px;
+}
+.winter-content > p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.routine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+.routine-grid article {
+  border: 1px solid #d8e6df;
+  background: #ffffffb3;
+  border-radius: 12px;
+  padding: 20px;
+}
+.routine-grid article > svg {
+  color: #4e7b70;
+  margin-bottom: 14px;
+}
+.routine-grid article > span {
+  display: block;
+  font-size: 14px;
+  color: #4e7166;
+  margin-bottom: 9px;
+}
+.routine-grid h3 {
+  font-size: 21px;
+}
+.routine-grid p {
+  font-size: 16px;
+  line-height: 1.75;
+  margin-top: 12px;
+}
+.winter-content > .routine-sources {
+  font-size: 13px;
+  margin-top: 18px;
+}
+@media (max-width: 800px) {
+  .routine-grid {
+    grid-template-columns: 1fr;
+  }
+  .routine-grid article {
+    padding: 22px;
+  }
+}
+@media (max-width: 560px) {
+  .reading-card {
+    grid-template-columns: 126px minmax(0, 1fr);
+    padding: 18px;
+    gap: 0 12px;
+  }
+  .reading-time {
+    grid-column: 1/-1;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .reading-advice {
+    font-size: 14px;
+  }
+  .condition {
+    font-size: 13px;
+  }
+  .freshness-note {
+    text-align: center;
+  }
+  .preset-buttons button {
+    padding: 9px 12px;
+  }
+  .winter-routine > summary {
+    padding: 20px;
+    gap: 12px;
+  }
+  .winter-routine > summary strong {
+    font-size: 21px;
+  }
+  .winter-routine > summary small {
+    font-size: 14px;
+  }
+  .winter-content {
+    padding: 0 20px 22px;
+  }
+}
+@media (max-width: 360px) {
+  .reading-card {
+    grid-template-columns: 110px minmax(0, 1fr);
+    padding: 15px;
+    gap: 0 10px;
+  }
+}
+
+/* Keep touch targets comfortable and reading columns generous. */
+.tabs button,
+.header-ask,
+.preset-buttons button {
+  min-height: 44px;
+}
+@media (max-width: 800px) {
+  .plan-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -205,8 +205,8 @@ export function Preferences({
       <div className="privacy-line">
         <ShieldCheck size={16} />
         <p>
-          No account needed. These preferences stay in this page unless you ask
-          the assistant.
+          No account needed. These preferences stay in this page unless you
+          enable Gemini AI.
         </p>
       </div>
       <button className="button primary full" onClick={onClose}>

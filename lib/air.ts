@@ -74,6 +74,10 @@ export const SOURCES = {
     "https://www.epa.gov/indoor-air-quality-iaq/indoor-air-quality-and-changing-outdoor-environments",
   data: "https://open-meteo.com/en/docs/air-quality-api",
   cams: "https://atmosphere.copernicus.eu/",
+  winter:
+    "https://www.epa.gov/emergencies-iaq/winter-weather-and-indoor-air-quality",
+  community:
+    "https://www.epa.gov/schools/idle-free-schools-toolkit-healthy-school-environment",
 };
 export function isCity(value: unknown): value is City {
   return typeof value === "string" && Object.hasOwn(CITIES, value);
@@ -184,10 +188,11 @@ export function makePlan(
         : reduce
           ? "Reduce prolonged or strenuous outdoor activity. Take breaks indoors and stop if you feel unwell."
           : "Avoid busy roads and idling vehicles. If you are unusually sensitive, scale back when you notice symptoms.",
-      reason: `US AQI ${Math.round(air.aqi)} is ${category(air.aqi).name.toLowerCase()}${profile.sensitive ? "; extra care is enabled for your household" : ""}.`,
-      impact: best
-        ? `Lowest forecast in your selected window: ${timeLabel(best.time, true)} IST, AQI ${Math.round(best.aqi)}. Lower does not necessarily mean safe.`
-        : "No suitable forecast hour is available in your selected window. Recheck conditions before leaving.",
+      reason: `US AQI ${Math.round(air.aqi)} is ${category(air.aqi).name.toLowerCase()}${profile.sensitive ? "; extra care is enabled for your household" : ""}. ${best ? `Lowest forecast in your selected window: ${timeLabel(best.time, true)} IST, AQI ${Math.round(best.aqi)}. Lower does not necessarily mean safe.` : "No suitable forecast hour is available. Recheck before leaving."}`,
+      impact:
+        avoid || reduce
+          ? "Less time and effort in polluted outdoor air can reduce the pollution you breathe in. This targets personal exposure; it does not reduce the city’s emissions."
+          : "Moving away from busy roads and idling vehicles can reduce contact with concentrated exhaust. Your actual exposure still depends on local conditions.",
     },
     {
       id: "home",
@@ -204,7 +209,9 @@ export function makePlan(
       reason:
         "Outdoor air and indoor sources both affect the air you breathe. Outdoor AQI does not measure your indoor air.",
       impact:
-        "Source control can reduce indoor particles. Plants, fragrances, and an ordinary fan are not replacements for particle filtration.",
+        profile.budget === "free" || level < 2
+          ? "Skipping smoke and incense prevents new indoor particles. Damp cleaning removes settled dust without deliberately stirring it into the air."
+          : "A correctly sized HEPA filter removes airborne particles in that room. It does not remove every gas or replace ventilation and source control.",
     },
     {
       id: "travel",
@@ -233,7 +240,15 @@ export function makePlan(
       reason:
         "Your travel preference is combined with the air-quality category and household sensitivity.",
       impact:
-        "Fewer vehicle trips and less idling reduce emissions at their source. AirCare does not claim a measured personal pollution or CO₂ saving.",
+        profile.commute === "home"
+          ? "Combining errands can replace several vehicle journeys with one, reducing fuel use and tailpipe emissions when it cuts the distance driven."
+          : profile.commute === "car"
+            ? "Sharing a journey can replace separate car trips. Turning off a parked engine stops its idling exhaust; avoid doing this when it would compromise safety."
+            : profile.commute === "active" && reduce
+              ? "Avoiding strenuous travel can reduce exposure on a polluted day. A shared ride or transit may reduce emissions compared with separate car trips, depending on vehicle and occupancy."
+              : profile.commute === "active"
+                ? "Walking or cycling creates no tailpipe exhaust for that journey. Choose it only when current air quality and your health allow."
+                : "Shared transport can reduce emissions per passenger compared with individual car trips. Shorter roadside waits can also reduce contact with exhaust.",
     },
     {
       id: "community",
@@ -245,7 +260,7 @@ export function makePlan(
       reason:
         "Personal routines help most when the surrounding community also reduces pollution sources.",
       impact:
-        "Source reduction benefits the neighbourhood. Check local authority guidance before organizing an outdoor activity.",
+        "A no-idling pickup area reduces exhaust released beside waiting families. Avoiding waste burning prevents smoke at its source; neither action guarantees an immediate citywide AQI change.",
     },
   ];
 }
@@ -298,8 +313,14 @@ export function guidedReply(
   air: AirData,
   profile: Profile,
 ): string {
-  const plan = makePlan(air, profile);
+  const asksActiveTravel = /cycl|bik|walk/i.test(question);
+  const plan = makePlan(
+    air,
+    asksActiveTravel ? { ...profile, commute: "active" } : profile,
+  );
   if (isUrgentQuestion(question)) return URGENT_GUIDANCE;
+  if (/winter|smog|heater|heating|charcoal/i.test(question))
+    return `${plan[0].title}. ${plan[0].detail}\n\nOn cold, smoggy days, avoid adding smoke indoors. Never use a charcoal grill or gas oven to heat a room. Keep required appliance ventilation clear, and follow the manufacturer’s heating instructions.\n\n${plan[1].impact}\n\nThis is rules-based guidance, not generated AI or a weather forecast.`;
   const selected = /window|indoor|purif|home|budget|ventilat|plant/i.test(
     question,
   )
