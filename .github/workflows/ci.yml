@@ -1,4 +1,4 @@
-name: Validate Vayra
+name: Validate AirCare
 on:
   push:
     branches: [main]

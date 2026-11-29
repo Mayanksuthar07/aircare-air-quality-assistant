@@ -1,0 +1,207 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Sparkles, Send, RefreshCw, Wind } from "lucide-react";
+import { CITIES, type AirData, type Profile } from "../lib/air";
+export function Assistant({
+  air,
+  profile,
+  sample,
+}: {
+  air: AirData | null;
+  profile: Profile;
+  sample: number;
+}) {
+  const [available, setAvailable] = useState(false);
+  const [useAI, setUseAI] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [messages, setMessages] = useState<
+    { question: string; answer: string; mode: string }[]
+  >([]);
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState("");
+  const controller = useRef<AbortController | null>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const abort = new AbortController();
+    void fetch("/api/chat", { signal: abort.signal })
+      .then((r) => r.json())
+      .then((d) =>
+        setAvailable(Boolean((d as { aiAvailable?: boolean }).aiAvailable)),
+      )
+      .catch(() => {});
+    return () => {
+      abort.abort();
+      controller.current?.abort();
+    };
+  }, []);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "nearest" });
+  }, [messages, asking]);
+  async function ask(text: string) {
+    if (!air || asking || !text.trim()) return;
+    const abort = new AbortController();
+    controller.current = abort;
+    const timeout = setTimeout(() => abort.abort(), 25000);
+    setAsking(true);
+    setError("");
+    setQuestion("");
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: abort.signal,
+        body: JSON.stringify({
+          city: air.city,
+          question: text,
+          profile,
+          source: air.source,
+          demoAQI: sample,
+          useAI,
+        }),
+      });
+      const data = (await response.json()) as {
+        error?: string;
+        answer: string;
+        mode: string;
+      };
+      if (!response.ok) throw new Error(data.error || "Please try again.");
+      if (!abort.signal.aborted)
+        setMessages((prev) => [
+          ...prev.slice(-5),
+          { question: text, answer: data.answer, mode: data.mode },
+        ]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to answer right now.");
+      setQuestion(text);
+    } finally {
+      clearTimeout(timeout);
+      setAsking(false);
+    }
+  }
+  return (
+    <div className="assistant">
+      <div className="assistant-intro">
+        <span className="feature-icon">
+          <Wind size={26} />
+        </span>
+        <div>
+          <h3>A little help with your next step.</h3>
+          <p>
+            {air
+              ? `Using ${CITIES[air.city].name} · ${air.source === "demo" ? "sample scenario" : "current model estimate"} · your preferences`
+              : "Choose a city or a sample scenario to get started."}
+          </p>
+        </div>
+      </div>
+      <span className="mode-label">
+        {available && useAI
+          ? "Gemini AI enabled"
+          : "Guided answers · rules-based"}
+      </span>
+      <div className="quick-questions">
+        {[
+          "Can I cycle today?",
+          "How can I improve air at home?",
+          "When should I go outside?",
+          "How can my community help?",
+        ].map((text) => (
+          <button
+            key={text}
+            onClick={() => void ask(text)}
+            disabled={asking || !air}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+      <div
+        className="chat-messages"
+        role="log"
+        aria-label="Assistant conversation"
+        aria-live="polite"
+      >
+        {messages.length === 0 && (
+          <div className="chat-empty">
+            <Sparkles size={24} />
+            <p>
+              Ask a question or choose one above.
+              <br />
+              Let’s turn your air-quality numbers into a useful next step.
+            </p>
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <div className="exchange" key={i}>
+            <p className="question-bubble">{m.question}</p>
+            <span className="response-label">
+              {m.mode === "ai"
+                ? "Gemini AI · check alongside your plan"
+                : m.mode === "safety"
+                  ? "Urgent safety guidance"
+                  : "Guided response · not generated AI"}
+            </span>
+            <p className="answer-bubble">{m.answer}</p>
+          </div>
+        ))}
+        {asking && (
+          <p className="thinking">
+            <RefreshCw className="spin" size={16} />
+            Thinking about your day…
+          </p>
+        )}
+        <div ref={bottom} />
+      </div>
+      {error && (
+        <p role="alert" className="error-text">
+          {error}
+        </p>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void ask(question);
+        }}
+      >
+        <label htmlFor="question" className="sr-only">
+          Ask AirCare a question
+        </label>
+        <div className="chat-input">
+          <input
+            id="question"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            maxLength={1000}
+            placeholder="What would you like to know?"
+            disabled={!air || asking}
+          />
+          <button
+            type="submit"
+            aria-label="Send question"
+            disabled={!air || asking || !question.trim()}
+          >
+            <Send size={19} />
+          </button>
+        </div>
+        <p className="small-note">
+          Sending shares your question, city, and preferences with the app
+          server. AirCare does not save conversations.
+        </p>
+        {available ? (
+          <label className="ai-opt-in">
+            <input
+              type="checkbox"
+              checked={useAI}
+              onChange={(e) => setUseAI(e.target.checked)}
+            />
+            Use Gemini AI, which also sends this context to Google. Avoid
+            personal medical details.
+          </label>
+        ) : (
+          <p className="small-note">
+            Live AI is not configured. Your plan and guided answers still work.
+          </p>
+        )}
+      </form>
+    </div>
+  );
+}

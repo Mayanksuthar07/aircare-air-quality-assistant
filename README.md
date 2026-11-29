@@ -1,14 +1,14 @@
-# Vayra — your clean-air companion
+# AirCare — your clean-air companion
 
 **PromptWars · Main Challenge 06: Urban Air Quality Assistant**
 
-Vayra turns city-level air-quality forecasts into practical daily choices for Indian households: how to adapt outdoor activity, reduce indoor pollution sources, commute thoughtfully, and help the neighbourhood. A deterministic planner provides explainable recommendations; an optional Gemini assistant explains the plan in natural language.
+AirCare turns city-level air-quality forecasts into practical daily choices for Indian households: how to adapt outdoor activity, reduce indoor pollution sources, commute thoughtfully, and help the neighbourhood. A deterministic planner provides explainable recommendations; an optional Gemini assistant explains the plan in natural language.
 
 ## Try it
 
-Deployment address: [Vayra](https://vayra-mayank-air-quality.dearazalea.chatgpt.site).
+Deployment address: [AirCare](https://aircare-mayank.dearazalea.chatgpt.site).
 
-Repository: [Mayanksuthar07/vayra-air-quality-assistant](https://github.com/Mayanksuthar07/vayra-air-quality-assistant).
+Repository: [Mayanksuthar07/aircare-air-quality-assistant](https://github.com/Mayanksuthar07/aircare-air-quality-assistant).
 
 Run locally with Node.js 22.13+ (Node 24 LTS recommended):
 
@@ -19,7 +19,7 @@ npm run dev
 
 Open the local URL printed by the server. No API key is required for current air-quality estimates, forecasts, personalized plans, sample scenarios, or guided answers.
 
-For a quick evaluation: choose **Hazardous** under sample scenarios, select **Walking or cycling**, and turn on **Extra care at home**. The plan moves exercise indoors and suggests less-exposed transport. Switch to **Good** to see the decision change. Every sample is visibly labeled and never substituted silently for live data.
+For a quick evaluation: open **Explore → A high-pollution day**, choose **Personalize → Walking or cycling**, and turn on **Extra care for my household**. The plan moves exercise indoors and suggests less-exposed transport. Try **Explore → A clearer day** to see the decision change. Every sample is visibly labeled and never substituted silently for live data.
 
 ## Chosen vertical and persona
 
@@ -27,11 +27,14 @@ For a quick evaluation: choose **Hazardous** under sample scenarios, select **Wa
 
 ## Features
 
+- Four simple sections: Today, My plan, Explore, and Air guide; advanced settings open on demand.
+- One-tap Everyday, Family care, and Active commute profiles, with full preference controls.
+- Live side-by-side city comparison with timestamps and honest missing-data states.
 - Current US AQI, PM2.5 and PM10 model estimates for eight Indian cities.
 - Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
 - Instant plans based on pollution category, household sensitivity, travel mode, and budget.
 - Four action areas: outdoor routine, indoor air, travel, and community; each includes its reasoning and qualitative impact.
-- Plan checkmarks and a downloadable plain-text plan with source links.
+- Plan checkmarks, copy-to-clipboard, and a downloadable plain-text plan with source links.
 - Clearly labeled fictional scenarios, explicit upstream outage state, and rejection of stale readings.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
 - Responsive interface, semantic headings, labeled controls, keyboard focus, skip navigation, chart alternative, and reduced-motion support.
@@ -64,7 +67,9 @@ For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two val
 | `lib/air-service.ts`    | Provider fetching, parsing, bounded cache and request coalescing                         |
 | `app/api/air/route.ts`  | Air-quality API and safe error states                                                    |
 | `app/api/chat/route.ts` | Request validation, rate limits, bounded input, AI prompt and fallback                   |
-| `app/page.tsx`          | Accessible interactive dashboard and assistant                                           |
+| `app/page.tsx`          | Main page navigation and overview                                                        |
+| `hooks/use-aircare.ts`  | Cancellable requests, fresh data, preferences and checklist state                        |
+| `components/`           | Focused forecast, plan, comparison, guide, preferences and assistant components          |
 | `app/globals.css`       | Responsive design and motion preferences                                                 |
 | `tests/air.test.ts`     | Decision, boundary, missing-data and safety tests                                        |
 | `scripts/api-smoke.mjs` | HTTP contract and rejection checks against a running server                              |
