@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   Users,
   Sparkles,
@@ -15,6 +15,10 @@ import {
   SlidersHorizontal,
   FlaskConical,
   CircleHelp,
+  Sun,
+  Moon,
+  Pause,
+  Play,
 } from "lucide-react";
 import {
   CITIES,
@@ -61,6 +65,15 @@ export default function Home() {
     contextVersion,
   } = state;
   const [active, setActive] = useState<Tab>("today");
+  const [theme, setTheme] = useState<"night" | "day">("night");
+  const [motion, setMotion] = useState(true);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotion(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
   const [preferences, setPreferences] = useState(false);
   const [assistant, setAssistant] = useState(false);
   const [assistantQuestion, setAssistantQuestion] = useState("");
@@ -98,7 +111,11 @@ export default function Home() {
     }
   }
   return (
-    <div className="site-shell">
+    <div
+      className="site-shell"
+      data-theme={theme}
+      data-motion={motion ? "on" : "off"}
+    >
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -128,13 +145,41 @@ export default function Home() {
               </button>
             ))}
           </nav>
-          <button
-            className="button primary header-ask"
-            onClick={() => openAssistant()}
+          <div
+            className="appearance-controls"
+            role="group"
+            aria-label="Appearance and assistant"
           >
-            <Sparkles size={17} />
-            <span>Ask AirCare</span>
-          </button>
+            <button
+              className="appearance-button"
+              onClick={() =>
+                setTheme((value) => (value === "night" ? "day" : "night"))
+              }
+              aria-label={
+                theme === "night"
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
+              }
+              title={theme === "night" ? "Light theme" : "Dark theme"}
+            >
+              {theme === "night" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button
+              className="appearance-button"
+              onClick={() => setMotion((value) => !value)}
+              aria-label={motion ? "Pause animations" : "Resume animations"}
+              title={motion ? "Pause animations" : "Resume animations"}
+            >
+              {motion ? <Pause size={18} /> : <Play size={18} />}
+            </button>
+            <button
+              className="button primary header-ask"
+              onClick={() => openAssistant()}
+            >
+              <Sparkles size={17} />
+              <span>Ask AirCare</span>
+            </button>
+          </div>
         </div>
       </header>
       <main id="main">

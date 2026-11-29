@@ -27,6 +27,7 @@ This records implementation checks, not an official competition score or a compr
 - Smog simulator tested with Home, End and arrow keys; advice changes between clearer and severe samples. Opening a sample retains the fictional-data notice, and returning to live data works.
 - Simulator layout checked at 390px with no horizontal overflow; completing all four checklist actions displays completion feedback.
 - Short CSS animations and hover/tap feedback are included. Reduced-motion CSS disables nonessential animation and transitions; an operating-system assistive-technology audit was not performed.
+- Midnight/daylight themes checked in the browser; pause/resume verified against the computed cloud and background animations. Preferences, plan, simulator and guide remain usable at 390px without horizontal overflow.
 
 ## GenAI verification
 

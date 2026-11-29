@@ -57,6 +57,7 @@ The website being public, current model data loading, and runtime GenAI working 
 - Clearly labeled fictional scenarios, explicit upstream outage state, and rejection of stale readings.
 - An interactive five-level smog simulator changes its illustrated haze and advice with the selected sample AQI; live readings stay unchanged until the user explicitly opens a sample.
 - Short city/cloud entrances, tactile buttons, card hover effects and checklist completion feedback; all nonessential motion respects reduced-motion preferences.
+- Calm midnight/teal and daylight themes, with an accessible theme switch and pause/resume control for ambient effects. Appearance choices last for the current page visit.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
 - Responsive interface, semantic headings, labeled controls, keyboard focus, skip navigation, chart alternative, and reduced-motion support.
 
@@ -75,6 +76,8 @@ The website being public, current model data loading, and runtime GenAI working 
 **Development:** OpenAI Codex was used for implementation, test creation, debugging, and documentation.
 
 **Runtime:** Google Gemini's `generateContent` API is integrated server-side. To activate it, configure **both** `GEMINI_API_KEY` and `GEMINI_MODEL` as deployment environment variables. Select an available model supporting `generateContent` in your Google AI Studio account. Do not use a `NEXT_PUBLIC_` variable or put credentials in Git.
+
+Suggested model: `gemini-3.5-flash-lite`, a stable text-output model with a free tier subject to project eligibility and quotas ([official model reference](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)). The request keeps model sampling defaults and allows up to 2,048 total output/thinking tokens while asking for an answer under 180 words. A provider call must still succeed before claiming AI is active.
 
 For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two values, and restart the server. The file is ignored by Git. For Sites hosting, set them as runtime secrets before deployment.
 

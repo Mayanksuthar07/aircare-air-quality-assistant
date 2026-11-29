@@ -133,7 +133,9 @@ export async function POST(request: Request) {
                 ],
               },
             ],
-            generationConfig: { maxOutputTokens: 650, temperature: 0.2 },
+            // Leave sampling defaults intact for current Gemini models.
+            // This budget includes thinking plus the requested concise answer.
+            generationConfig: { maxOutputTokens: 2048 },
           }),
         },
       );

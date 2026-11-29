@@ -1,4 +1,4 @@
 # Copy to .dev.vars for local use. Never commit real credentials.
 GEMINI_API_KEY=
-# Use a generateContent-compatible model available in your AI Studio account.
-GEMINI_MODEL=
+# Stable text model; verify availability and quota in your AI Studio project.
+GEMINI_MODEL=gemini-3.5-flash-lite
