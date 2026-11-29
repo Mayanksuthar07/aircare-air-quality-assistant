@@ -4,7 +4,7 @@ This records implementation checks, not an official competition score or a compr
 
 ## Automated checks
 
-- 49 decision and validation tests: AQI boundaries, household sensitivity, budgets, severe-air travel, future/stale readings, sanitized AI context, winter routines, intent routing, indoor priorities, community drafts and expected effects.
+- 62 decision, location and validation tests: AQI boundaries, household sensitivity, budgets, severe-air travel, future/stale readings, sanitized AI context, winter routines, intent routing, indoor priorities, community drafts and expected effects.
 - TypeScript validation and production compilation.
 - HTTP smoke check: public page, allowlisted provider redirect, fresh live AQI, guided answers, malformed inputs, cross-origin rejection, body limits, urgent guidance before data access, stale AI context rejection and request rate limiting.
 - GitHub Actions runs the unit tests, TypeScript check and build on main.
@@ -69,3 +69,12 @@ This check requires a real `mode: "ai"` response with fresh live data. It makes 
 - Removed the repeated homepage question form and three duplicated action cards. Today/My plan remain; sources/privacy and detailed forecasts are on demand. Mobile viewport checked at 390px without horizontal overflow.
 
 - Manual Refresh was observed replacing Delhi AQI 227 with 228 and weather 16.5°C with 16.4°C as the provider advanced to the 23:30 IST interval. Checked timestamps include seconds; unchanged provider values are not treated as an error.
+
+## Worldwide search and nearby conditions
+
+- Replaced the fixed-only picker with debounced Open-Meteo/GeoNames worldwide search, region/country labels, keyboard selection, bounded requests and cancellation. Indian presets remain shortcuts.
+- Added explicit-click device geolocation. Coordinates are rounded to two decimals, kept in memory, and omitted from the Gemini prompt. Denial, unavailable positioning and timeouts preserve manual search. Successful and failed positioning were tested with injected geolocation fixtures; a real device permission grant was not performed during automated QA.
+- Both provider routes accept validated coordinates and IANA time zones while retaining fixed upstream URLs. Browser caches are capped at 20 locations. Forecast selection and timestamps use the location time zone, with a DST regression test.
+- HTTP smoke checks passed for preset and global coordinate routes, invalid latitude/longitude rejection and existing chat safeguards. All 62 unit tests and TypeScript validation passed.
+- Browser QA loaded London (US AQI 35, 10.7°C, Europe/London time) and Udaipur (US AQI 93, 16.8°C, Asia/Kolkata time) from current providers. Values are observations at test time, not fixed expected readings. Search and nearby control remained usable at 390px without horizontal overflow.
+- Worker Permissions-Policy permits geolocation only for the same origin; camera and microphone remain disabled.

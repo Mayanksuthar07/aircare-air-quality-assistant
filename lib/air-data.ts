@@ -1,4 +1,11 @@
-import { CITIES, validAQI, type AirData, type City } from "./air.ts";
+import {
+  cityInfo,
+  cityKey,
+  isCity,
+  validAQI,
+  type AirData,
+  type City,
+} from "./air.ts";
 
 const pollutant = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) && value >= 0
@@ -55,7 +62,7 @@ export function parseAir(
 
 /** The only permitted external air-data destination; no caller-supplied URL. */
 export function airProviderUrl(city: City) {
-  const place = CITIES[city];
+  const place = cityInfo(city);
   const params = new URLSearchParams({
     latitude: String(place.lat),
     longitude: String(place.lon),
@@ -63,7 +70,7 @@ export function airProviderUrl(city: City) {
     hourly: "us_aqi",
     forecast_days: "2",
     timeformat: "unixtime",
-    timezone: "Asia/Kolkata",
+    timezone: place.timezone,
   });
   return `https://air-quality-api.open-meteo.com/v1/air-quality?${params}`;
 }
@@ -77,7 +84,8 @@ export function validateDisplayedAir(
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
   if (
-    v.city !== city ||
+    !isCity(v.city) ||
+    cityKey(v.city) !== cityKey(city) ||
     v.source !== "live" ||
     !validAQI(v.aqi) ||
     typeof v.time !== "number" ||

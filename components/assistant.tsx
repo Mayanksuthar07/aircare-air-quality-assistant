@@ -4,7 +4,7 @@ import { Sparkles, Send, RefreshCw, Wind } from "lucide-react";
 import {
   guidedReply,
   isUrgentQuestion,
-  CITIES,
+  cityInfo,
   type AirData,
   type Profile,
 } from "../lib/air";
@@ -114,7 +114,7 @@ export function Assistant({
           <h3>A little help with your next step.</h3>
           <p>
             {air
-              ? `Using ${CITIES[air.city].name} · ${air.source === "demo" ? "sample scenario" : "current model estimate"} · your preferences`
+              ? `Using ${cityInfo(air.city).name} · ${air.source === "demo" ? "sample scenario" : "current model estimate"} · your preferences`
               : "Choose a city or a sample scenario to get started."}
           </p>
         </div>

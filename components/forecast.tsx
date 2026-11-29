@@ -4,10 +4,12 @@ export function Forecast({
   hours,
   best,
   loading,
+  timezone,
 }: {
   hours: Hour[];
   best: Hour | null;
   loading: boolean;
+  timezone: string;
 }) {
   const sampled = hours.filter((_, i) => i % 4 === 0).slice(0, 6);
   return (
@@ -19,7 +21,7 @@ export function Forecast({
         </div>
         <span className="quiet-label">
           <Clock3 size={15} />
-          Next 24 hours · IST
+          Next 24 hours · {timezone}
         </span>
       </div>
       {sampled.length ? (
@@ -27,7 +29,7 @@ export function Forecast({
           <div className="hour-strip">
             {sampled.map((h) => (
               <div key={h.time} className={`hour ${category(h.aqi).tone}`}>
-                <span>{timeLabel(h.time)}</span>
+                <span>{timeLabel(h.time, false, false, timezone)}</span>
                 <strong>{h.aqi}</strong>
                 <span className="hour-band">{category(h.aqi).name}</span>
                 <div className="hour-line" />
@@ -40,7 +42,7 @@ export function Forecast({
               <p>
                 Lowest in your preferred window:{" "}
                 <strong>
-                  {timeLabel(best.time, true)} · AQI {best.aqi}
+                  {timeLabel(best.time, true, false, timezone)} · AQI {best.aqi}
                 </strong>
                 . Lower doesn’t always mean safe.
               </p>
@@ -49,7 +51,7 @@ export function Forecast({
           <details className="forecast-more">
             <summary>All hourly values and forecast details</summary>
             <p>
-              Forecasts are city-level estimates. Check again before going out.
+              Forecasts are area-level estimates. Check again before going out.
               All values use US EPA AQI.
             </p>
             <div className="table-scroll">
@@ -59,7 +61,7 @@ export function Forecast({
                 </caption>
                 <thead>
                   <tr>
-                    <th>Time (IST)</th>
+                    <th>Time ({timezone})</th>
                     <th>US AQI</th>
                     <th>Meaning</th>
                   </tr>
@@ -67,7 +69,7 @@ export function Forecast({
                 <tbody>
                   {hours.map((h) => (
                     <tr key={h.time}>
-                      <td>{timeLabel(h.time, true)}</td>
+                      <td>{timeLabel(h.time, true, false, timezone)}</td>
                       <td>{h.aqi}</td>
                       <td>{category(h.aqi).name}</td>
                     </tr>

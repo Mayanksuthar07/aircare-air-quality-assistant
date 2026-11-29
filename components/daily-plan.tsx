@@ -12,7 +12,7 @@ import {
   Leaf,
 } from "lucide-react";
 import {
-  CITIES,
+  cityInfo,
   HOUSEHOLDS,
   SOURCES,
   category,
@@ -35,7 +35,7 @@ const icons = {
   community: Users,
 };
 export function planText(air: AirData, plan: Action[]) {
-  return `AIRCARE — YOUR DAILY PLAN\n${CITIES[air.city].name} | ${air.source === "demo" ? "SAMPLE SCENARIO — NOT LIVE" : "Open-Meteo / CAMS model estimate"}\nUS EPA AQI ${air.aqi}: ${category(air.aqi).name}\nValid time: ${new Date(air.time * 1000).toISOString()}\n\n${plan.map((p) => `${p.title}\n${p.detail}\nWhy: ${p.reason}\n${p.impact}`).join("\n\n")}\n\nGeneral guidance, not medical advice. US AQI is not Indian CPCB AQI. Follow local advisories.\n${Object.values(SOURCES).join("\n")}`;
+  return `AIRCARE — YOUR DAILY PLAN\n${cityInfo(air.city).name} | ${air.source === "demo" ? "SAMPLE SCENARIO — NOT LIVE" : "Open-Meteo / CAMS model estimate"}\nUS EPA AQI ${air.aqi}: ${category(air.aqi).name}\nValid time: ${new Date(air.time * 1000).toISOString()}\n\n${plan.map((p) => `${p.title}\n${p.detail}\nWhy: ${p.reason}\n${p.impact}`).join("\n\n")}\n\nGeneral guidance, not medical advice. US AQI is not Indian CPCB AQI. Follow local advisories.\n${Object.values(SOURCES).join("\n")}`;
 }
 export function DailyPlan({
   air,
@@ -81,7 +81,7 @@ export function DailyPlan({
         <h1>Less exposure. Fewer emissions.</h1>
         <p>
           {air
-            ? `${CITIES[air.city].name} · ${HOUSEHOLDS[profile.household]} · `
+            ? `${cityInfo(air.city).name} · ${HOUSEHOLDS[profile.household]} · `
             : ""}
           Daily routines, indoor air hacks, and community action—with the
           expected effect of each choice.

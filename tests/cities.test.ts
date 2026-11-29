@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CITIES, isCity, type City } from "../lib/air.ts";
+import { CITIES, isCity, type City, type PresetCity } from "../lib/air.ts";
 import { airProviderUrl, validateDisplayedAir } from "../lib/air-data.ts";
 
 test("city coverage has distinct names, canonical IDs and Indian coordinate bounds", () => {
@@ -36,7 +36,7 @@ test("city coverage has distinct names, canonical IDs and Indian coordinate boun
 });
 
 test("every added city stays on the fixed public air-data endpoint", () => {
-  for (const id of Object.keys(CITIES) as City[]) {
+  for (const id of Object.keys(CITIES) as PresetCity[]) {
     const url = new URL(airProviderUrl(id));
     assert.equal(url.origin, "https://air-quality-api.open-meteo.com");
     assert.equal(url.pathname, "/v1/air-quality");

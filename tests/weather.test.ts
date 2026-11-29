@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CITIES, type City } from "../lib/air.ts";
+import { CITIES, type City, type PresetCity } from "../lib/air.ts";
 import {
   parseWeather,
   weatherCondition,
@@ -195,7 +195,7 @@ test("all documented WMO weather groups map without treating unknown codes as cl
 });
 
 test("weather URLs use only allowlisted coordinates and the fixed official endpoint", () => {
-  for (const city of Object.keys(CITIES) as City[]) {
+  for (const city of Object.keys(CITIES) as PresetCity[]) {
     const url = new URL(weatherProviderUrl(city));
     assert.equal(url.origin, "https://api.open-meteo.com");
     assert.equal(url.pathname, "/v1/forecast");

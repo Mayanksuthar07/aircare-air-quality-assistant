@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import {
   isCity,
+  cityInfo,
   isUrgentQuestion,
   URGENT_GUIDANCE,
   validateProfile,
@@ -115,7 +116,10 @@ export async function POST(request: Request) {
                     text: JSON.stringify({
                       question: body.question.trim(),
                       context: {
-                        city: body.city,
+                        city: {
+                          name: cityInfo(body.city).name,
+                          region: cityInfo(body.city).region,
+                        },
                         source: air.source,
                         provenance:
                           air.source === "demo"

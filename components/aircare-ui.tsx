@@ -11,7 +11,7 @@ import {
   CITIES,
   HOUSEHOLDS,
   COMMUNITIES,
-  type City,
+  type PresetCity,
   type Profile,
 } from "../lib/air";
 
@@ -88,11 +88,11 @@ export function CitySelect({
   label = "Choose your city",
   exclude,
 }: {
-  city: City;
-  onChange: (city: City) => void;
+  city: PresetCity;
+  onChange: (city: PresetCity) => void;
   id?: string;
   label?: string;
-  exclude?: City;
+  exclude?: PresetCity;
 }) {
   return (
     <div className="select-wrap">
@@ -102,7 +102,7 @@ export function CitySelect({
       <select
         id={id}
         value={city}
-        onChange={(e) => onChange(e.target.value as City)}
+        onChange={(e) => onChange(e.target.value as PresetCity)}
       >
         {Object.entries(CITIES)
           .filter(([key]) => key !== exclude)

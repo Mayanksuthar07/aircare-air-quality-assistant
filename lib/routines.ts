@@ -1,5 +1,6 @@
 import {
   category,
+  cityInfo,
   bestWindow,
   timeLabel,
   needsExtraCare,
@@ -15,7 +16,7 @@ export function winterRoutine(
   const level = category(air.aqi).level;
   const extraCare = needsExtraCare(profile);
   const high = level >= 4 || (extraCare && level >= 3);
-  const best = bestWindow(air.hours, profile, now);
+  const best = bestWindow(air.hours, profile, now, cityInfo(air.city).timezone);
   return [
     {
       phase: "Before the day starts",
@@ -30,7 +31,7 @@ export function winterRoutine(
         profile.commute === "home"
           ? "Bundle the errands"
           : "Spend less time beside traffic",
-      detail: `${profile.commute === "home" ? "Combine essential trips and deliveries when practical." : "Plan shorter roadside waits; consider shared transport when practical."} ${best ? `Your lowest forecast window is ${timeLabel(best.time, true)} IST (AQI ${best.aqi}); it may still be unhealthy.` : "No suitable forecast window is available; check local advisories."}`,
+      detail: `${profile.commute === "home" ? "Combine essential trips and deliveries when practical." : "Plan shorter roadside waits; consider shared transport when practical."} ${best ? `Your lowest forecast window is ${timeLabel(best.time, true, false, cityInfo(air.city).timezone)} ${cityInfo(air.city).timezone} (AQI ${best.aqi}); it may still be unhealthy.` : "No suitable forecast window is available; check local advisories."}`,
     },
     {
       phase: "Back at home",

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Sparkles, MessageCircle } from "lucide-react";
-import { CITIES, HOUSEHOLDS, type AirData, type Profile } from "../lib/air";
+import { cityInfo, HOUSEHOLDS, type AirData, type Profile } from "../lib/air";
 
 export function AssistantStart({
   air,
@@ -94,7 +94,7 @@ export function AssistantStart({
       </div>
       <p className="small-note">
         {air
-          ? `${CITIES[air.city].name} · ${HOUSEHOLDS[profile.household]} · ${air.source === "demo" ? "fictional sample" : "current model estimate"}`
+          ? `${cityInfo(air.city).name} · ${HOUSEHOLDS[profile.household]} · ${air.source === "demo" ? "fictional sample" : "current model estimate"}`
           : "Choose a city to add current air-quality context."}{" "}
         · You can review your question before sending.
       </p>

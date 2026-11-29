@@ -9,7 +9,7 @@ import {
   Sun,
   Wind,
 } from "lucide-react";
-import { timeLabel } from "../lib/air";
+import { timeLabel, cityInfo } from "../lib/air";
 import type { WeatherData } from "../lib/weather";
 
 export function WeatherReadings({
@@ -96,8 +96,16 @@ export function WeatherReadings({
         </p>
       )}
       <p className="weather-readings__source">
-        Open-Meteo model · valid {timeLabel(weather.time)} IST · checked{" "}
-        {timeLabel(weather.fetchedAt, false, true)} IST
+        Open-Meteo model · valid{" "}
+        {timeLabel(weather.time, false, false, cityInfo(weather.city).timezone)}{" "}
+        · checked{" "}
+        {timeLabel(
+          weather.fetchedAt,
+          false,
+          true,
+          cityInfo(weather.city).timezone,
+        )}{" "}
+        · {cityInfo(weather.city).timezone}
       </p>
     </section>
   );

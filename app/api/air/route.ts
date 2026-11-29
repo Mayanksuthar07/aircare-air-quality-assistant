@@ -1,19 +1,19 @@
-import { isCity } from "../../../lib/air";
+import { parseCityQuery } from "../../../lib/air";
 import { airProviderUrl } from "../../../lib/air-data";
 
 /** Use the official CORS API without concentrating every visitor on one host IP. */
 export async function GET(request: Request) {
-  const city = new URL(request.url).searchParams.get("city");
-  if (!isCity(city))
+  const city = parseCityQuery(new URL(request.url).searchParams);
+  if (!city)
     return Response.json(
-      { error: "Choose a supported city." },
+      { error: "Choose a valid location." },
       { status: 400 },
     );
   return new Response(null, {
     status: 307,
     headers: {
       Location: airProviderUrl(city),
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     },
   });

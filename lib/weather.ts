@@ -1,4 +1,4 @@
-import { CITIES, isCity, type City } from "./air.ts";
+import { cityInfo, isCity, type City } from "./air.ts";
 
 export type WeatherCondition =
   | "clear"
@@ -125,17 +125,17 @@ export function parseWeather(
   };
 }
 
-/** Fixed official destination, allowlisted city centers and explicit metric units. */
+/** Fixed official destination, validated coordinates and explicit metric units. */
 export function weatherProviderUrl(city: City): string {
   if (!isCity(city)) throw new Error("Choose a supported city.");
-  const place = CITIES[city];
+  const place = cityInfo(city);
   const params = new URLSearchParams({
     latitude: String(place.lat),
     longitude: String(place.lon),
     current:
       "temperature_2m,relative_humidity_2m,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m",
     timeformat: "unixtime",
-    timezone: "Asia/Kolkata",
+    timezone: place.timezone,
     temperature_unit: "celsius",
     wind_speed_unit: "kmh",
     precipitation_unit: "mm",

@@ -133,7 +133,7 @@ export function AirGuide() {
           </summary>
           <p>
             <a href={SOURCES.data}>Open-Meteo</a> delivers{" "}
-            <a href={SOURCES.cams}>CAMS</a> city-level model estimates, with
+            <a href={SOURCES.cams}>CAMS</a> area-level model estimates, with
             global resolution of approximately 45 km. They are not measurements
             from your street or home. A reading older than two hours is not used
             for recommendations.
@@ -172,11 +172,14 @@ export function AirGuide() {
             There are no accounts or analytics. Your selected preferences, chat,
             and checkmarks stay in this visit and reset on reload. Public air
             and weather data load directly from Open-Meteo, which receives the
-            selected city coordinates and your network connection information.
-            Guided answers run on this page. Enabling Gemini AI sends your
-            question, city, and preferences to the app server and Google.
-            AirCare does not save conversations. Providers have their own
-            retention policies.
+            selected coordinates and your network connection information. City
+            searches are sent to Open-Meteo’s geocoding service. “Use my
+            location” asks permission, rounds your coordinates to roughly a
+            kilometre, and uses them only for this visit. Guided answers run on
+            this page. Enabling Gemini AI sends your question, place name, and
+            preferences to the app server and Google. Device coordinates are not
+            included in the Gemini prompt. AirCare does not save conversations.
+            Providers have their own retention policies.
           </p>
         </details>
       </section>

@@ -64,6 +64,26 @@ assert.ok(
   weatherNow.time >= Date.now() / 1000 - 7200 &&
     weatherNow.time <= Date.now() / 1000 + 300,
 );
+// A searched city outside the presets must reach both official providers.
+for (const endpoint of ["air", "weather"]) {
+  const dynamic = await fetch(
+    `${base}/api/${endpoint}?lat=51.5085&lon=-0.12574&timezone=Europe%2FLondon`,
+    { redirect: "manual" },
+  );
+  assert.equal(dynamic.status, 307);
+  const provider = new URL(dynamic.headers.get("location"));
+  assert.equal(provider.searchParams.get("latitude"), "51.5085");
+  assert.equal(provider.searchParams.get("longitude"), "-0.12574");
+  assert.equal(provider.searchParams.get("timezone"), "Europe/London");
+  assert.equal(
+    (await fetch(`${base}/api/${endpoint}?lat=91&lon=0`)).status,
+    400,
+  );
+  assert.equal(
+    (await fetch(`${base}/api/${endpoint}?lat=0&lon=NaN`)).status,
+    400,
+  );
+}
 const config = await (await fetch(`${base}/api/chat`)).json();
 assert.equal(typeof config.aiAvailable, "boolean");
 const response = await send(payload);

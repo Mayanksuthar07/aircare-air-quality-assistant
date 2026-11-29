@@ -12,7 +12,7 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { CITIES, category, timeLabel } from "../lib/air";
+import { cityInfo, category, timeLabel } from "../lib/air";
 import { useAirCare } from "../hooks/use-aircare";
 import { Brand, Modal, Preferences } from "../components/aircare-ui";
 import { Forecast } from "../components/forecast";
@@ -216,7 +216,7 @@ export default function Home() {
                   >
                     <div className="air-now__top">
                       <span>
-                        <MapPin size={15} /> {CITIES[city].name}
+                        <MapPin size={15} /> {cityInfo(city).name}
                       </span>
                       <span className="data-tag">
                         {air?.source === "demo"
@@ -264,13 +264,13 @@ export default function Home() {
                     </div>
                     <p className="api-freshness">
                       {air
-                        ? `Air valid ${timeLabel(air.time, true)} IST · checked ${timeLabel(air.fetchedAt, false, true)} IST`
+                        ? `Air valid ${timeLabel(air.time, true, false, cityInfo(city).timezone)} · checked ${timeLabel(air.fetchedAt, false, true, cityInfo(city).timezone)} · ${cityInfo(city).timezone}`
                         : "Waiting for a current API reading"}
                     </p>
                     <details className="air-now__details">
                       <summary>Source & accuracy</summary>
                       <p>
-                        City-level Open-Meteo / CAMS model estimate, not a
+                        Area-level Open-Meteo / CAMS model estimate, not a
                         street sensor. US EPA AQI differs from India’s CPCB
                         scale.
                       </p>
@@ -309,7 +309,12 @@ export default function Home() {
               </section>
               <details className="forecast-disclosure">
                 <summary>Next 24 hours · air-quality forecast</summary>
-                <Forecast hours={hours} best={best} loading={loading} />
+                <Forecast
+                  hours={hours}
+                  best={best}
+                  loading={loading}
+                  timezone={cityInfo(city).timezone}
+                />
               </details>
             </>
           )}

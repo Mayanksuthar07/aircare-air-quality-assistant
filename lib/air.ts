@@ -165,7 +165,73 @@ export const CITIES = {
     lon: 83.20161,
   },
 } as const;
-export type City = keyof typeof CITIES;
+export type PresetCity = keyof typeof CITIES;
+export type Location = {
+  name: string;
+  region: string;
+  lat: number;
+  lon: number;
+  timezone: string;
+};
+export type City = PresetCity | Location;
+
+export function cityInfo(city: City): Location {
+  if (!isCity(city)) throw new Error("Choose a valid location.");
+  return typeof city === "string"
+    ? { ...CITIES[city], timezone: "Asia/Kolkata" }
+    : city;
+}
+
+/** Coordinates and timezone identify a selection across JSON round-trips. */
+export function cityKey(city: City): string {
+  const place = cityInfo(city);
+  return `${place.lat},${place.lon},${place.timezone}`;
+}
+
+export function cityQuery(city: City): string {
+  if (typeof city === "string" && isCity(city))
+    return new URLSearchParams({ city }).toString();
+  const place = cityInfo(city);
+  return new URLSearchParams({
+    lat: String(place.lat),
+    lon: String(place.lon),
+    timezone: place.timezone,
+  }).toString();
+}
+
+/** Only coordinate values are accepted; callers cannot choose provider URLs. */
+export function parseCityQuery(params: URLSearchParams): City | null {
+  if (params.has("city")) {
+    const value = params.get("city");
+    return params.getAll("city").length === 1 &&
+      !params.has("lat") &&
+      !params.has("lon") &&
+      isCity(value)
+      ? value
+      : null;
+  }
+  const lat = params.get("lat");
+  const lon = params.get("lon");
+  const numeric = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
+  if (
+    !lat ||
+    !lon ||
+    !numeric.test(lat) ||
+    !numeric.test(lon) ||
+    params.getAll("lat").length !== 1 ||
+    params.getAll("lon").length !== 1 ||
+    params.getAll("timezone").length > 1
+  )
+    return null;
+  const place = {
+    name: params.get("name") ?? "Selected area",
+    region: params.get("region") ?? "",
+    lat: Number(lat),
+    lon: Number(lon),
+    timezone: params.get("timezone") ?? "UTC",
+  };
+  return isCity(place) ? place : null;
+}
 export type Profile = {
   sensitive: boolean;
   budget: "free" | "moderate" | "flexible";
@@ -232,7 +298,40 @@ export const SOURCES = {
     "https://www.epa.gov/schools/idle-free-schools-toolkit-healthy-school-environment",
 };
 export function isCity(value: unknown): value is City {
-  return typeof value === "string" && Object.hasOwn(CITIES, value);
+  if (typeof value === "string") return Object.hasOwn(CITIES, value);
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const place = value as Record<string, unknown>;
+  const validText = (text: unknown, max: number, required = false) =>
+    typeof text === "string" &&
+    text.length <= max &&
+    (!required || text.trim().length > 0) &&
+    !/[\u0000-\u001f\u007f]/.test(text);
+  if (
+    !Object.keys(place).every((key) =>
+      ["name", "region", "lat", "lon", "timezone"].includes(key),
+    ) ||
+    !validText(place.name, 120, true) ||
+    !validText(place.region, 160) ||
+    typeof place.lat !== "number" ||
+    !Number.isFinite(place.lat) ||
+    Math.abs(place.lat) > 90 ||
+    typeof place.lon !== "number" ||
+    !Number.isFinite(place.lon) ||
+    Math.abs(place.lon) > 180 ||
+    !validText(place.timezone, 100, true) ||
+    !/^(?:UTC|GMT|[A-Za-z_]+(?:\/[A-Za-z0-9_+\-]+)+)$/.test(
+      place.timezone as string,
+    )
+  )
+    return false;
+  try {
+    new Intl.DateTimeFormat("en", {
+      timeZone: place.timezone as string,
+    }).format(0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 export function validAQI(value: unknown): value is number {
   return (
@@ -290,21 +389,36 @@ export function category(aqi: number) {
 export function hourIST(time: number) {
   return new Date((time + 19800) * 1000).getUTCHours();
 }
-export function timeLabel(time: number, withDay = false, withSeconds = false) {
+export function timeLabel(
+  time: number,
+  withDay = false,
+  withSeconds = false,
+  timezone = "Asia/Kolkata",
+) {
   return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
+    timeZone: timezone,
     hour: "numeric",
     minute: "2-digit",
     ...(withDay ? { weekday: "short" } : {}),
     ...(withSeconds ? { second: "2-digit" as const } : {}),
   }).format(new Date(time * 1000));
 }
-export function bestWindow(hours: Hour[], profile: Profile, now: number) {
+export function bestWindow(
+  hours: Hour[],
+  profile: Profile,
+  now: number,
+  timezone = "Asia/Kolkata",
+) {
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  });
   return (
     hours
       .filter((h) => h.time >= now && h.time <= now + 86400 && validAQI(h.aqi))
       .filter((h) => {
-        const n = hourIST(h.time);
+        const n = Number(clock.format(new Date(h.time * 1000)));
         return profile.time === "morning"
           ? n >= 6 && n < 12
           : profile.time === "afternoon"
@@ -325,7 +439,8 @@ export function makePlan(
   const extraCare = needsExtraCare(profile);
   const avoid = level >= 4 || (extraCare && level >= 3);
   const reduce = level >= 3 || (extraCare && level >= 2);
-  const best = bestWindow(air.hours, profile, now);
+  const timezone = cityInfo(air.city).timezone;
+  const best = bestWindow(air.hours, profile, now, timezone);
   const outdoor = avoid
     ? profile.household === "children" || profile.household === "mixed"
       ? "Move outdoor play indoors"
@@ -347,7 +462,7 @@ export function makePlan(
         : reduce
           ? "Reduce prolonged or strenuous outdoor activity. Take breaks indoors and stop if you feel unwell."
           : "Avoid busy roads and idling vehicles. If you are unusually sensitive, scale back when you notice symptoms.",
-      reason: `US AQI ${Math.round(air.aqi)} is ${category(air.aqi).name.toLowerCase()}${profile.sensitive ? "; extra care is enabled for your household" : ""}. ${best ? `Lowest forecast in your selected window: ${timeLabel(best.time, true)} IST, AQI ${Math.round(best.aqi)}. Lower does not necessarily mean safe.` : "No suitable forecast hour is available. Recheck before leaving."}`,
+      reason: `US AQI ${Math.round(air.aqi)} is ${category(air.aqi).name.toLowerCase()}${profile.sensitive ? "; extra care is enabled for your household" : ""}. ${best ? `Lowest forecast in your selected window: ${timeLabel(best.time, true, false, timezone)} (${timezone}), AQI ${Math.round(best.aqi)}. Lower does not necessarily mean safe.` : "No suitable forecast hour is available. Recheck before leaving."}`,
       impact:
         avoid || reduce
           ? "Less time and effort in polluted outdoor air can reduce the pollution you breathe in. This targets personal exposure; it does not reduce the city’s emissions."
@@ -562,9 +677,9 @@ export function guidedReply(
   const context = profileForQuestion(question, profile);
   const plan = makePlan(air, context);
   if (/winter|smog|heater|heating|charcoal/i.test(question))
-    return `${CITIES[air.city].name} · ${air.source === "demo" ? "fictional sample" : "displayed estimate"} · US AQI ${air.aqi}\n\n${plan[0].title}. ${plan[0].detail}\n\nAt home: never use charcoal grills or gas ovens for heating. Preserve required ventilation and follow heater instructions. ${plan[1].detail}\n\nLower-emission choice: ${plan[2].detail}\nExpected effect: ${plan[2].impact}\n\nThis is rules-based guidance, not generated AI or a weather forecast.`;
+    return `${cityInfo(air.city).name} · ${air.source === "demo" ? "fictional sample" : "displayed estimate"} · US AQI ${air.aqi}\n\n${plan[0].title}. ${plan[0].detail}\n\nAt home: never use charcoal grills or gas ovens for heating. Preserve required ventilation and follow heater instructions. ${plan[1].detail}\n\nLower-emission choice: ${plan[2].detail}\nExpected effect: ${plan[2].impact}\n\nThis is rules-based guidance, not generated AI or a weather forecast.`;
   if (/family|child|kid|grandparent|elder|plan|routine/i.test(question))
-    return `${CITIES[air.city].name} · ${HOUSEHOLDS[context.household]} · US AQI ${air.aqi}${air.source === "demo" ? " (fictional sample)" : " (displayed estimate)"}\n\n${[plan[0], plan[1], plan[2]].map((p) => `${p.title}\n${p.detail}\nExpected effect: ${p.impact}`).join("\n\n")}\n\nThis is rules-based guidance, not generated AI or medical advice.`;
+    return `${cityInfo(air.city).name} · ${HOUSEHOLDS[context.household]} · US AQI ${air.aqi}${air.source === "demo" ? " (fictional sample)" : " (displayed estimate)"}\n\n${[plan[0], plan[1], plan[2]].map((p) => `${p.title}\n${p.detail}\nExpected effect: ${p.impact}`).join("\n\n")}\n\nThis is rules-based guidance, not generated AI or medical advice.`;
   const selected =
     /window|indoor|purif|home|budget|ventilat|plant|cook|kitchen|dust|sweep|incense|candle/i.test(
       question,

@@ -5,6 +5,8 @@ import { loadBrowserWeather } from "../lib/weather-client";
 import { type WeatherData } from "../lib/weather";
 import {
   DEFAULT_PROFILE,
+  cityKey,
+  cityInfo,
   demoAir,
   makePlan,
   bestWindow,
@@ -122,7 +124,7 @@ export function useAirCare() {
   );
 
   function loadCity(selected: City) {
-    const changed = selected !== selectedCity.current;
+    const changed = cityKey(selected) !== cityKey(selectedCity.current);
     selectedCity.current = selected;
     setCity(selected);
     if (changed) {
@@ -208,9 +210,12 @@ export function useAirCare() {
   }
   const stale = Boolean(air?.source === "live" && now - air.time > 7200);
   const staleWeather = Boolean(weather && now - weather.time > 7200);
-  const usable = air && air.city === city && !stale ? air : null;
+  const usable =
+    air && cityKey(air.city) === cityKey(city) && !stale ? air : null;
   const plan = usable ? makePlan(usable, profile, now) : [];
-  const best = usable ? bestWindow(usable.hours, profile, now) : null;
+  const best = usable
+    ? bestWindow(usable.hours, profile, now, cityInfo(city).timezone)
+    : null;
   const hours =
     usable?.hours.filter((h) => h.time >= now && h.time <= now + 86400) ?? [];
   function toggleDone(id: string) {
@@ -223,7 +228,10 @@ export function useAirCare() {
   return {
     city,
     air: usable,
-    weather: weather && weather.city === city && !staleWeather ? weather : null,
+    weather:
+      weather && cityKey(weather.city) === cityKey(city) && !staleWeather
+        ? weather
+        : null,
     weatherLoading,
     weatherError: staleWeather
       ? "This weather estimate is over two hours old. Refresh for current conditions."
