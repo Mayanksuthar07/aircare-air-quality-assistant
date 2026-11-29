@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   category,
+  CITIES,
+  isUrgentQuestion,
   validAQI,
   bestWindow,
   makePlan,
@@ -11,7 +13,7 @@ import {
   isCity,
   guidedReply,
 } from "../lib/air.ts";
-import { parseAir } from "../lib/air-service.ts";
+import { parseAir, airProviderUrl } from "../lib/air-data.ts";
 const now = Date.parse("2026-11-29T00:00:00Z") / 1000;
 const at = (s: string) => Date.parse(s) / 1000;
 for (const [aqi, level] of [
@@ -142,3 +144,19 @@ test("urgent symptoms bypass ordinary advice", () =>
     ),
     /urgent medical help/,
   ));
+
+test("air-data redirects use only the fixed provider and allowlisted coordinates", () => {
+  for (const [city, location] of Object.entries(CITIES)) {
+    const url = new URL(airProviderUrl(city as keyof typeof CITIES));
+    assert.equal(url.origin, "https://air-quality-api.open-meteo.com");
+    assert.equal(url.pathname, "/v1/air-quality");
+    assert.equal(url.searchParams.get("latitude"), String(location.lat));
+    assert.equal(url.searchParams.get("longitude"), String(location.lon));
+    assert.equal(url.searchParams.get("timeformat"), "unixtime");
+  }
+});
+test("urgent questions can be recognized before attempting a provider request", () => {
+  assert.equal(isUrgentQuestion("I have chest pain"), true);
+  assert.equal(isUrgentQuestion("I cannot breathe"), true);
+  assert.equal(isUrgentQuestion("Can I cycle today?"), false);
+});

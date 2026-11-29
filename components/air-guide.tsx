@@ -160,10 +160,12 @@ export function AirGuide() {
           </summary>
           <p>
             There are no accounts or analytics. Your selected preferences, chat,
-            and checkmarks stay in this visit and reset on reload. Asking the
-            assistant sends your question, city, and preferences to the app
-            server; enabling Gemini AI also sends them to Google. AirCare does
-            not save conversations. Providers have their own retention policies.
+            and checkmarks stay in this visit and reset on reload. Public air
+            data loads directly from Open-Meteo, which receives the selected
+            city coordinates and your network connection information. Guided
+            answers run on this page. Enabling Gemini AI sends your question,
+            city, and preferences to the app server and Google. AirCare does not
+            save conversations. Providers have their own retention policies.
           </p>
         </details>
       </section>

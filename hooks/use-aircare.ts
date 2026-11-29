@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { loadBrowserAir } from "../lib/air-client";
 import {
   DEFAULT_PROFILE,
   demoAir,
@@ -39,12 +40,7 @@ export function useAirCare() {
     setAir(null);
     resetContext();
     try {
-      const response = await fetch(`/api/air?city=${selected}`, {
-        signal: abort.signal,
-      });
-      const result = (await response.json()) as AirData & { error?: string };
-      if (!response.ok)
-        throw new Error(result.error || "Air quality is unavailable.");
+      const result = await loadBrowserAir(selected, abort.signal);
       if (id === requestId.current) {
         setAir(result);
         setNow(Date.now() / 1000);

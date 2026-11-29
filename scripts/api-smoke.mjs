@@ -16,16 +16,21 @@ const send = (body, headers = {}) =>
   });
 assert.equal((await fetch(`${base}/`)).status, 200);
 assert.equal((await fetch(`${base}/api/air?city=__proto__`)).status, 400);
-const liveResponse = await fetch(`${base}/api/air?city=delhi`);
+const redirect = await fetch(`${base}/api/air?city=delhi`, {
+  redirect: "manual",
+});
+assert.equal(redirect.status, 307);
+const target = new URL(redirect.headers.get("location"));
+assert.equal(target.origin, "https://air-quality-api.open-meteo.com");
+assert.equal(target.pathname, "/v1/air-quality");
+const liveResponse = await fetch(target);
 assert.equal(
   liveResponse.status,
   200,
   "Live provider must be available for this smoke check",
 );
-const live = await liveResponse.json();
-assert.equal(live.source, "live");
-assert.equal(live.city, "delhi");
-assert.ok(Number.isFinite(live.aqi) && live.aqi >= 0);
+const live = (await liveResponse.json()).current;
+assert.ok(Number.isFinite(live.us_aqi) && live.us_aqi >= 0);
 assert.ok(
   Math.abs(Date.now() / 1000 - live.time) <= 7200,
   "Live reading must be fresh",
@@ -59,7 +64,11 @@ assert.equal(
   (await send({ ...payload, question: "x".repeat(9000) })).status,
   413,
 );
-const emergency = await send({ ...payload, question: "I have chest pain" });
+const emergency = await send({
+  ...payload,
+  source: "live",
+  question: "I have chest pain",
+});
 assert.equal((await emergency.json()).mode, "safety");
 console.log(
   "HTTP contract, validation, and safety checks passed. AI configured:",

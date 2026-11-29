@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, Send, RefreshCw, Wind } from "lucide-react";
-import { CITIES, type AirData, type Profile } from "../lib/air";
+import {
+  guidedReply,
+  isUrgentQuestion,
+  CITIES,
+  type AirData,
+  type Profile,
+} from "../lib/air";
 export function Assistant({
   air,
   profile,
@@ -39,6 +45,17 @@ export function Assistant({
   }, [messages, asking]);
   async function ask(text: string) {
     if (!air || asking || !text.trim()) return;
+    const fallback = guidedReply(text, air, profile);
+    const guidedMode = isUrgentQuestion(text) ? "safety" : "guided";
+    if (!available || !useAI || guidedMode === "safety") {
+      setQuestion("");
+      setError("");
+      setMessages((prev) => [
+        ...prev.slice(-5),
+        { question: text, answer: fallback, mode: guidedMode },
+      ]);
+      return;
+    }
     const abort = new AbortController();
     controller.current = abort;
     const timeout = setTimeout(() => abort.abort(), 25000);
@@ -70,9 +87,15 @@ export function Assistant({
           ...prev.slice(-5),
           { question: text, answer: data.answer, mode: data.mode },
         ]);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to answer right now.");
-      setQuestion(text);
+    } catch {
+      setMessages((prev) => [
+        ...prev.slice(-5),
+        {
+          question: text,
+          answer: `AI is unavailable right now. Here is a guided answer instead.\n\n${fallback}`,
+          mode: "guided",
+        },
+      ]);
     } finally {
       clearTimeout(timeout);
       setAsking(false);
@@ -183,8 +206,9 @@ export function Assistant({
           </button>
         </div>
         <p className="small-note">
-          Sending shares your question, city, and preferences with the app
-          server. AirCare does not save conversations.
+          Guided answers run on this page. Your question and preferences are
+          sent to the app server only when you enable Gemini AI. AirCare does
+          not save conversations.
         </p>
         {available ? (
           <label className="ai-opt-in">
@@ -193,8 +217,8 @@ export function Assistant({
               checked={useAI}
               onChange={(e) => setUseAI(e.target.checked)}
             />
-            Use Gemini AI, which also sends this context to Google. Avoid
-            personal medical details.
+            Use Gemini AI, which sends your question and context to Google.
+            Avoid personal medical details.
           </label>
         ) : (
           <p className="small-note">

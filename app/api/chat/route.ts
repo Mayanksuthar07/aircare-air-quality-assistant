@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import {
   isCity,
+  isUrgentQuestion,
+  URGENT_GUIDANCE,
   validateProfile,
   demoAir,
   guidedReply,
@@ -77,17 +79,13 @@ export async function POST(request: Request) {
       ![42, 88, 168, 260, 340].includes(body.demoAQI)
     )
       return json({ error: "Invalid sample scenario." }, 400);
+    if (isUrgentQuestion(body.question))
+      return json({ answer: URGENT_GUIDANCE, mode: "safety" });
     const air =
       body.source === "demo"
         ? demoAir(body.city, body.demoAQI)
         : await getAir(body.city);
     const fallback = guidedReply(body.question, air, profile);
-    if (
-      /chest pain|cannot breathe|can't breathe|severe breath|emergency/i.test(
-        body.question,
-      )
-    )
-      return json({ answer: fallback, mode: "safety" });
     const config = settings();
     if (!body.useAI || !config.GEMINI_API_KEY || !config.GEMINI_MODEL)
       return json({ answer: fallback, mode: "guided" });

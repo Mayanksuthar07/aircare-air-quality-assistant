@@ -41,13 +41,13 @@ For a quick evaluation: open **Explore → A high-pollution day**, choose **Pers
 
 ## Approach and logic
 
-1. The server maps an allowlisted city ID to fixed coordinates. It requests Open-Meteo current US AQI and particles plus hourly US AQI, backed by CAMS model output.
+1. The air endpoint maps an allowlisted city ID to a fixed Open-Meteo URL and redirects the browser to the official CORS API. Current US AQI, particles, and hourly US AQI come from CAMS model output. Browser delivery avoids concentrating visitors on the hosting provider’s shared outbound IP.
 2. Input validation rejects missing, non-finite, negative, or stale readings. Missing pollutant values remain unavailable, never zero. Hourly gaps are omitted.
 3. A pure decision engine applies US EPA categories: 0–50, 51–100, 101–150, 151–200, 201–300, and 301+. Categories are computed from rounded AQI.
 4. Sensitive households receive stricter activity guidance. Hazardous/very unhealthy conditions move exercise indoors. Active travel is not encouraged when the plan calls for reduced exertion.
 5. Forecast selection excludes past hours, hours beyond the next 24 hours, and hours outside the selected daytime window. The lowest remaining value is described as **lower**, never automatically **safe**.
 6. No-cost budgets prioritize source control and cleaning. Other budgets may include properly sized HEPA filtration. Commute advice balances emissions and personal exposure; the app invents no quantified health, AQI, or carbon reduction.
-7. The optional AI receives the validated reading and deterministic plan. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
+7. Guided answers run locally. When enabled, the optional AI route independently fetches and validates its reading and computes the deterministic plan. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
 
 ## Generative AI
 
@@ -64,8 +64,10 @@ For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two val
 | File                    | Responsibility                                                                           |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `lib/air.ts`            | Types, city allowlist, AQI classification, planner, forecast selection, guided responses |
+| `lib/air-data.ts`       | Shared provider URL and strict reading parser                                            |
+| `lib/air-client.ts`     | Browser loading, 15-minute city cache, and provider cooldown                             |
 | `lib/air-service.ts`    | Provider fetching, parsing, bounded cache and request coalescing                         |
-| `app/api/air/route.ts`  | Air-quality API and safe error states                                                    |
+| `app/api/air/route.ts`  | Allowlisted redirect to the official public data API                                     |
 | `app/api/chat/route.ts` | Request validation, rate limits, bounded input, AI prompt and fallback                   |
 | `app/page.tsx`          | Main page navigation and overview                                                        |
 | `hooks/use-aircare.ts`  | Cancellable requests, fresh data, preferences and checklist state                        |
@@ -88,15 +90,18 @@ npm run build
 node scripts/api-smoke.mjs http://127.0.0.1:5173
 ```
 
-Tests cover every category boundary, invalid and stale provider data, null forecast points, time windows, household sensitivity, hazardous-air travel advice, budget differences, fictional-data labeling, profile validation, guided intent routing, and urgent symptom handling. GitHub Actions runs tests, TypeScript checks, and the production build.
+The HTTP smoke check follows the official data redirect and requires a fresh live reading; provider outages intentionally fail that check.
+
+Tests cover fixed redirect destinations, urgent handling before provider access, every category boundary, invalid and stale provider data, null forecast points, time windows, household sensitivity, hazardous-air travel advice, budget differences, fictional-data labeling, profile validation, guided intent routing, and urgent symptom handling. GitHub Actions runs tests, TypeScript checks, and the production build.
 
 ## Security and privacy
 
 - API keys remain server-side. The app never saves chat content, health profiles, or precise user locations.
+- Open-Meteo receives the selected city coordinates and the visitor’s network connection information when the browser requests public air data. No household preferences or questions are sent to that provider.
 - Fixed upstream URLs and city allowlisting prevent arbitrary URL fetches.
 - The chat endpoint checks origin, JSON content type, schema, question length (1,000 characters), and streamed request size (8 KB).
-- An 8-requests/minute per-IP limiter and bounded 1,000-entry map provide best-effort per-isolate abuse control. **This is not a distributed quota.** Set provider spending limits; use a durable gateway limit before a large public rollout.
-- The air endpoint caches eight city entries for 15 minutes and coalesces simultaneous requests. Upstream calls have timeouts.
+- For the server chat API, an 8-requests/minute per-IP limiter and bounded 1,000-entry map provide best-effort per-isolate abuse control. **This is not a distributed quota.** Set provider spending limits; use a durable gateway limit before a large public rollout.
+- The browser caches up to eight cities for 15 minutes, rejects stale readings, and respects provider retry delays. The optional AI route has its own bounded cache, coalescing, and upstream timeouts. No automatic retry loop runs.
 - No secrets, dependency directories, generated builds, or demo videos belong in the submission repository.
 - Sample scenarios are not medical facts. General environmental guidance cannot diagnose symptoms or determine individual safety. Prompt instructions reduce, but do not eliminate, AI errors.
 
@@ -106,7 +111,7 @@ Tests cover every category boundary, invalid and stale provider data, null forec
 - Open-Meteo/CAMS supplies model estimates, not live ground-station measurements. Global model resolution is approximately 45 km; neighbourhood conditions can differ.
 - No indoor sensor data is available. The app never claims to know indoor AQI or air-exposure reductions.
 - All supported cities use IST. The default is New Delhi; choosing a city does not request geolocation permission.
-- Preferences and checkmarks are held in memory and reset on reload. Chat sends current context only; it does not send conversation history. Each question is independent.
+- Preferences and checkmarks are held in memory and reset on reload. Guided chat stays on the page. Optional AI sends current context only, without conversation history. Each question is independent.
 - Open-Meteo's free service is used for this non-commercial challenge; review its terms before commercial deployment.
 - The MVP is in English and supports eight cities. Further localization and assistive-technology audits are future work.
 

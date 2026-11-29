@@ -286,18 +286,20 @@ export function demoAir(
     })),
   };
 }
+export const URGENT_GUIDANCE =
+  "Severe breathing difficulty or chest pain needs urgent medical help. Contact local emergency services now. AirCare cannot assess symptoms or provide emergency care.";
+export function isUrgentQuestion(question: string) {
+  return /chest pain|cannot breathe|can't breathe|severe breath|emergency/i.test(
+    question,
+  );
+}
 export function guidedReply(
   question: string,
   air: AirData,
   profile: Profile,
 ): string {
   const plan = makePlan(air, profile);
-  if (
-    /chest pain|cannot breathe|can't breathe|severe breath|emergency/i.test(
-      question,
-    )
-  )
-    return "Severe breathing difficulty or chest pain needs urgent medical help. Contact local emergency services now. AirCare cannot assess symptoms or provide emergency care.";
+  if (isUrgentQuestion(question)) return URGENT_GUIDANCE;
   const selected = /window|indoor|purif|home|budget|ventilat|plant/i.test(
     question,
   )

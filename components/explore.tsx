@@ -8,6 +8,7 @@ import {
   type AirData,
   type City,
 } from "../lib/air";
+import { loadBrowserAir } from "../lib/air-client";
 import { CitySelect } from "./aircare-ui";
 export function Explore({
   city,
@@ -35,15 +36,7 @@ export function Explore({
     setError("");
     setPair(null);
     void Promise.all(
-      [city, effectiveOther].map(async (id) => {
-        const response = await fetch(`/api/air?city=${id}`, {
-          signal: abort.signal,
-        });
-        const data = (await response.json()) as AirData & { error?: string };
-        if (!response.ok)
-          throw new Error(data.error || "Comparison unavailable.");
-        return data;
-      }),
+      [city, effectiveOther].map((id) => loadBrowserAir(id, abort.signal)),
     )
       .then((data) => {
         if (!cancelled && !abort.signal.aborted) setPair(data);
