@@ -35,7 +35,7 @@ For a quick evaluation: choose a city, then **Make my family plan → Family wit
 | Location and lifestyle                             | 37 searchable Indian city choices, household, sensitivity, travel mode, budget, indoor priority, community and preferred hours       | Implemented within the documented city coverage                          |
 | Direct impact explained                            | Every action distinguishes exposure, indoor sources or emissions; no invented numerical savings                                      | Implemented                                                              |
 
-The public deployment, fresh model-data loading, and runtime Gemini generation were checked separately. See [validation](docs/VALIDATION.md) for scope and remaining interface checks.
+The public deployment, fresh model-data loading, and runtime Gemini generation were checked separately. See [validation](docs/VALIDATION.md) for the scope of the checks.
 
 ## Chosen vertical and persona
 
@@ -43,14 +43,16 @@ The public deployment, fresh model-data loading, and runtime Gemini generation w
 
 ## Features
 
-- Three focused sections: Today, My plan, and Air guide; assistant and preferences open on demand.
+- Two focused sections: Today and My plan. Sources and privacy open from the footer; the assistant and preferences open on demand.
 - Search cities, states and familiar aliases such as Bangalore and Gurgaon, with keyboard selection and no location permission.
-- Three immediate decision cards explain outdoor activity, indoor air and travel, with expandable effects.
+- The main screen shows current AQI, PM2.5, PM10 and weather. Detailed choices and their effects stay in the family plan.
 - Family setup with full controls for household, commute, budget, indoor sources, community and preferred hours.
 - Assistant entry on the homepage with a visible guided/AI connection status.
 - Household-specific plans, indoor-source preferences, and school/workplace/neighbourhood actions.
 - Explicit alternatives and copyable community notes with data provenance, without exposing household details or posting automatically.
 - Current US AQI, PM2.5 and PM10 model estimates for 37 Indian cities.
+- Current weather from Open-Meteo: temperature, wind, weather condition and precipitation totals over the API interval. Each dataset shows its own valid time and checked time.
+- Independent air/weather requests, cancellation on city changes, forced Refresh, and visible-page automatic refresh. Missing weather never changes AQI or invents a condition.
 - Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
 - Instant plans based on pollution category, household sensitivity, travel mode, and budget.
 - Four action areas: outdoor routine, indoor air, travel, and community; each visibly explains its expected effect, distinguishing exposure from emissions.
@@ -60,7 +62,7 @@ The public deployment, fresh model-data loading, and runtime Gemini generation w
 - Explicit upstream outage state and rejection of stale readings.
 - A prominent first-screen CSS 3D city with autonomous floating/turning, flowing light ribbons, and drag/rotate/reset controls. It is a decorative illustration, not a representation of measured pollution.
 - Short city/cloud entrances, tactile buttons, card hover effects and checklist completion feedback; all nonessential motion respects reduced-motion preferences.
-- Midnight cyan/lavender and daylight themes, with an accessible theme switch and pause/resume control for ambient effects. Appearance choices last for the current page visit.
+- Automatic weather and day/night themes: clear skies, drifting clouds, fog, rain, snow and storms. Appearance follows the weather API, independently of AQI; a pause/resume control and reduced-motion support remain available.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
 - Responsive interface, semantic headings, labeled controls, keyboard focus, skip navigation, chart alternative, and reduced-motion support.
 
@@ -73,6 +75,8 @@ The public deployment, fresh model-data loading, and runtime Gemini generation w
 5. Forecast selection excludes past hours, hours beyond the next 24 hours, and hours outside the selected daytime window. The lowest remaining value is described as **lower**, never automatically **safe**.
 6. No-cost budgets prioritize source control and cleaning. Other budgets may include properly sized HEPA filtration. Commute advice balances emissions and personal exposure; the app invents no quantified health, AQI, or carbon reduction.
 7. Guided answers run locally. When enabled, the optional AI route validates the displayed browser reading for type, supported city, AQI range, forecast bounds, and freshness, then independently computes the plan. The server does not independently verify that reading’s provenance. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
+
+Weather comes from the fixed [Open-Meteo forecast endpoint](https://open-meteo.com/en/docs). Documented WMO codes choose the decorative atmosphere. Missing or stale weather falls back to a neutral appearance; no weather effect is inferred from pollution.
 
 ## Generative AI
 
@@ -130,11 +134,11 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 ## Security and privacy
 
 - API keys remain server-side. The app never saves chat content, health profiles, or precise user locations.
-- Open-Meteo receives the selected city coordinates and the visitor’s network connection information when the browser requests public air data. No household preferences or questions are sent to that provider.
+- Open-Meteo receives the selected city coordinates and the visitor’s network connection information when the browser requests public air or weather data. No household preferences or questions are sent to that provider.
 - Fixed upstream URLs and city allowlisting prevent arbitrary URL fetches.
 - The chat endpoint checks origin, JSON content type, schema, question length (1,000 characters), and streamed request size (8 KB).
 - For the server chat API, an 8-requests/minute per-IP limiter and bounded 1,000-entry map provide best-effort per-isolate abuse control. **This is not a distributed quota.** Set provider spending limits; use a durable gateway limit before a large public rollout.
-- The browser caches up to eight cities for 15 minutes, rejects stale readings, and respects provider retry delays. The optional AI uses a validated snapshot of the displayed estimate and a timed server-side Gemini call; it does not repeat the provider request from a shared hosting IP. No automatic retry loop runs.
+- Browser caches are bounded by the 37-city allowlist: air for 15 minutes and weather for 10 minutes. Refresh bypasses those caches and browser caching; current data is rechecked about every 10 minutes while visible and online. Stale readings are rejected and provider retry delays are respected. The optional AI uses a validated snapshot of the displayed estimate and a timed server-side Gemini call; it does not repeat the provider request from a shared hosting IP. No automatic retry loop runs.
 - No secrets, dependency directories, generated builds, or demo videos belong in the submission repository.
 - General environmental guidance cannot diagnose symptoms or determine individual safety. Prompt instructions reduce, but do not eliminate, AI errors.
 
@@ -147,6 +151,7 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 - All supported cities use IST. The default is New Delhi; choosing a city does not request geolocation permission.
 - Preferences and checkmarks are held in memory and reset on reload. Guided chat stays on the page. Optional AI sends current context only, without conversation history. Each question is independent.
 - Open-Meteo's free service is used for this non-commercial challenge; review its terms before commercial deployment.
+- Current readings are provider model estimates; they are not exact street sensors. Refresh can return unchanged values until the provider updates its model.
 - The MVP is in English and supports 37 cities. Further localization and assistive-technology audits are future work.
 
 ## Sources

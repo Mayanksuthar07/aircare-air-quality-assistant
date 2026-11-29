@@ -5,17 +5,10 @@ import {
   RefreshCw,
   MapPin,
   ShieldCheck,
-  Footprints,
-  House,
-  TrainFront,
   LayoutDashboard,
   ListChecks,
-  BookOpen,
   SlidersHorizontal,
-  FlaskConical,
   CircleHelp,
-  Sun,
-  Moon,
   Pause,
   Play,
 } from "lucide-react";
@@ -27,13 +20,13 @@ import { DailyPlan } from "../components/daily-plan";
 import { Assistant } from "../components/assistant";
 import { AirScene } from "../components/air-scene";
 import { AirGuide } from "../components/air-guide";
-import { AssistantStart } from "../components/assistant-start";
 import { CityPicker } from "../components/city-picker";
+import { WeatherAtmosphere } from "../components/weather-atmosphere";
+import { WeatherReadings } from "../components/weather-readings";
 
 const TABS = [
   { id: "today", label: "Today", Icon: LayoutDashboard },
   { id: "plan", label: "My plan", Icon: ListChecks },
-  { id: "guide", label: "Air guide", Icon: BookOpen },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 export default function Home() {
@@ -50,9 +43,15 @@ export default function Home() {
     best,
     sample,
     contextVersion,
+    weather,
+    weatherLoading,
+    weatherError,
   } = state;
   const [active, setActive] = useState<Tab>("today");
-  const [theme, setTheme] = useState<"night" | "day">("night");
+  const theme = weather?.isDay === true ? "day" : "night";
+  const appearanceCondition =
+    weather && weather.isDay !== null ? weather.condition : "unknown";
+  const [guide, setGuide] = useState(false);
   const [motion, setMotion] = useState(true);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -101,8 +100,10 @@ export default function Home() {
     <div
       className="site-shell"
       data-theme={theme}
+      data-weather={appearanceCondition}
       data-motion={motion ? "on" : "off"}
     >
+      <WeatherAtmosphere condition={appearanceCondition} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -139,20 +140,6 @@ export default function Home() {
           >
             <button
               className="appearance-button"
-              onClick={() =>
-                setTheme((value) => (value === "night" ? "day" : "night"))
-              }
-              aria-label={
-                theme === "night"
-                  ? "Switch to light theme"
-                  : "Switch to dark theme"
-              }
-              title={theme === "night" ? "Light theme" : "Dark theme"}
-            >
-              {theme === "night" ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-            <button
-              className="appearance-button"
               onClick={() => setMotion((value) => !value)}
               aria-label={motion ? "Pause animations" : "Resume animations"}
               title={motion ? "Pause animations" : "Resume animations"}
@@ -175,11 +162,14 @@ export default function Home() {
           <div className="context-actions">
             <button
               className="refresh-button"
-              onClick={() => void state.loadCity(city)}
-              disabled={loading}
+              onClick={() => void state.refresh()}
+              disabled={loading || weatherLoading}
             >
-              <RefreshCw size={15} className={loading ? "spin" : ""} />
-              <span>{loading ? "Checking…" : "Refresh"}</span>
+              <RefreshCw
+                size={15}
+                className={loading || weatherLoading ? "spin" : ""}
+              />
+              <span>{loading || weatherLoading ? "Checking…" : "Refresh"}</span>
             </button>
             <button
               className="round-button"
@@ -190,23 +180,11 @@ export default function Home() {
             </button>
           </div>
         </div>
-        {air?.source === "demo" && (
-          <div className="notice sample-notice" role="status">
-            <FlaskConical size={19} />
-            <p>
-              <strong>You’re exploring a sample.</strong> These are fictional
-              values, not today’s air.
-            </p>
-            <button onClick={() => void state.loadCity(city)}>
-              Back to live data
-            </button>
-          </div>
-        )}
         {error && (
           <div className="notice error-notice" role="alert">
             <CircleHelp size={19} />
             <p>{error}</p>
-            <button onClick={() => state.preview(168)}>Try a sample</button>
+            <button onClick={() => void state.refresh()}>Retry</button>
           </div>
         )}
         <div
@@ -225,13 +203,11 @@ export default function Home() {
                     YOUR CITY. YOUR FAMILY. YOUR NEXT STEP.
                   </span>
                   <h1>
-                    Know your air.
-                    <br />
-                    <em>Make a better day.</em>
+                    Your air, <em>right now.</em>
                   </h1>
                   <p>
-                    Simple choices for winter smog, a cleaner home, and a
-                    lower-emission routine.
+                    Current air and weather, with a practical plan for your
+                    family.
                   </p>
                   <section
                     className={`air-now ${band?.tone ?? ""}`}
@@ -246,7 +222,7 @@ export default function Home() {
                         {air?.source === "demo"
                           ? "SAMPLE"
                           : air
-                            ? "CURRENT MODEL"
+                            ? "LATEST API"
                             : "CHECKING"}
                       </span>
                     </div>
@@ -267,46 +243,49 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
+                    <div
+                      className="air-pollutants"
+                      aria-label="Current pollutant estimates"
+                    >
+                      <span>
+                        PM₂.₅{" "}
+                        <strong>
+                          {air?.pm25 == null ? "—" : air.pm25.toFixed(1)}
+                        </strong>{" "}
+                        <small>µg/m³</small>
+                      </span>
+                      <span>
+                        PM₁₀{" "}
+                        <strong>
+                          {air?.pm10 == null ? "—" : air.pm10.toFixed(1)}
+                        </strong>{" "}
+                        <small>µg/m³</small>
+                      </span>
+                    </div>
+                    <p className="api-freshness">
+                      {air
+                        ? `Air valid ${timeLabel(air.time, true)} IST · checked ${timeLabel(air.fetchedAt, false, true)} IST`
+                        : "Waiting for a current API reading"}
+                    </p>
                     <details className="air-now__details">
-                      <summary>
-                        {air
-                          ? `${timeLabel(air.time, true)} IST · Data & pollutants`
-                          : "About this estimate"}
-                      </summary>
+                      <summary>Source & accuracy</summary>
                       <p>
                         City-level Open-Meteo / CAMS model estimate, not a
                         street sensor. US EPA AQI differs from India’s CPCB
                         scale.
                       </p>
-                      {air?.source === "live" && (
-                        <p>
-                          Fetched {timeLabel(air.fetchedAt)} IST · cached up to
-                          15 minutes
-                        </p>
-                      )}
-                      {air?.source === "demo" && (
-                        <p>Fictional sample, not current conditions.</p>
-                      )}
-                      <dl>
-                        <div>
-                          <dt>PM₂.₅</dt>
-                          <dd>
-                            {air?.pm25 == null
-                              ? "Unavailable"
-                              : `${air.pm25.toFixed(1)} µg/m³`}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>PM₁₀</dt>
-                          <dd>
-                            {air?.pm10 == null
-                              ? "Unavailable"
-                              : `${air.pm10.toFixed(1)} µg/m³`}
-                          </dd>
-                        </div>
-                      </dl>
+                      <p>
+                        Rechecked every 10 minutes while this page is visible.
+                        Refresh requests a new reading; values change when the
+                        provider updates them.
+                      </p>
                     </details>
                   </section>
+                  <WeatherReadings
+                    weather={weather}
+                    loading={weatherLoading}
+                    error={weatherError}
+                  />
                   <div className="hero-actions">
                     <button
                       className="button primary large"
@@ -328,71 +307,10 @@ export default function Home() {
                 </div>
                 <AirScene motion={motion} />
               </section>
-              <section
-                className="decision-section"
-                aria-labelledby="decision-title"
-              >
-                <div className="section-heading">
-                  <div>
-                    <span className="eyebrow">
-                      LESS GUESSWORK. ONE STEP AT A TIME.
-                    </span>
-                    <h2 id="decision-title">What should I do now?</h2>
-                  </div>
-                  <button
-                    className="text-button"
-                    onClick={() => navigate("plan", true)}
-                  >
-                    My full plan
-                  </button>
-                </div>
-                <div className="decision-strip">
-                  {[
-                    {
-                      title: "Going outside",
-                      Icon: Footprints,
-                      action: plan[0],
-                    },
-                    { title: "At home", Icon: House, action: plan[1] },
-                    {
-                      title: "Getting around",
-                      Icon: TrainFront,
-                      action: plan[2],
-                    },
-                  ].map(({ title, Icon, action }) => (
-                    <article className="decision-card" key={title}>
-                      <div className="decision-card__label">
-                        <span className="decision-icon">
-                          <Icon size={21} />
-                        </span>
-                        <span>{title}</span>
-                      </div>
-                      <h3>
-                        {action?.title ??
-                          (loading
-                            ? "Checking your air…"
-                            : "Refresh your air data")}
-                      </h3>
-                      <p>
-                        {action?.detail ??
-                          "Your next step will appear when current data is available."}
-                      </p>
-                      {action && (
-                        <details>
-                          <summary>Why this helps</summary>
-                          <p>{action.impact}</p>
-                        </details>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-              <AssistantStart
-                air={air}
-                profile={profile}
-                onAsk={openAssistant}
-              />
-              <Forecast hours={hours} best={best} loading={loading} />
+              <details className="forecast-disclosure">
+                <summary>Next 24 hours · air-quality forecast</summary>
+                <Forecast hours={hours} best={best} loading={loading} />
+              </details>
             </>
           )}
           {active === "plan" && (
@@ -406,7 +324,6 @@ export default function Home() {
               personalize={() => setPreferences(true)}
             />
           )}
-          {active === "guide" && <AirGuide />}
         </div>
         <footer>
           <button
@@ -417,12 +334,18 @@ export default function Home() {
             <Brand />
           </button>
           <p>A little care for the air we share.</p>
-          <button onClick={() => navigate("guide", true)}>
-            Sources & privacy
-          </button>
+          <button onClick={() => setGuide(true)}>Sources & privacy</button>
           <span>General guidance, not medical advice.</span>
         </footer>
       </main>
+      <Modal
+        open={guide}
+        onClose={() => setGuide(false)}
+        title="Sources, privacy & air guide"
+        wide
+      >
+        <AirGuide />
+      </Modal>
       <Modal
         open={preferences}
         onClose={() => setPreferences(false)}

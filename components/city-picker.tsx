@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, MapPin, Search } from "lucide-react";
+import { Check, MapPin, Search } from "lucide-react";
 import { CITIES, type City } from "../lib/air";
 import { Modal } from "./aircare-ui";
 
@@ -76,9 +76,9 @@ export function CityPicker({
         <MapPin size={19} aria-hidden="true" />
         <span>
           <strong>{CITIES[city].name}</strong>
-          <small>{CITIES[city].region}</small>
+          <small>Search {cities.length} cities</small>
         </span>
-        <ChevronDown size={17} aria-hidden="true" />
+        <Search size={17} aria-hidden="true" />
       </button>
       <Modal
         open={open}

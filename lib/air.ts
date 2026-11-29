@@ -290,12 +290,13 @@ export function category(aqi: number) {
 export function hourIST(time: number) {
   return new Date((time + 19800) * 1000).getUTCHours();
 }
-export function timeLabel(time: number, withDay = false) {
+export function timeLabel(time: number, withDay = false, withSeconds = false) {
   return new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     hour: "numeric",
     minute: "2-digit",
     ...(withDay ? { weekday: "short" } : {}),
+    ...(withSeconds ? { second: "2-digit" as const } : {}),
   }).format(new Date(time * 1000));
 }
 export function bestWindow(hours: Hour[], profile: Profile, now: number) {

@@ -43,6 +43,27 @@ assert.ok(
   Math.abs(Date.now() / 1000 - live.time) <= 7200,
   "Live reading must be fresh",
 );
+assert.equal((await fetch(`${base}/api/weather?city=__proto__`)).status, 400);
+const weatherRedirect = await fetch(`${base}/api/weather?city=delhi`, {
+  redirect: "manual",
+});
+assert.equal(weatherRedirect.status, 307);
+const weatherTarget = new URL(weatherRedirect.headers.get("location"));
+assert.equal(weatherTarget.origin, "https://api.open-meteo.com");
+assert.equal(weatherTarget.pathname, "/v1/forecast");
+const weatherResponse = await fetch(weatherTarget);
+assert.equal(
+  weatherResponse.status,
+  200,
+  "Weather provider must be available for this smoke check",
+);
+const weatherNow = (await weatherResponse.json()).current;
+assert.ok(Number.isFinite(weatherNow.temperature_2m));
+assert.ok(Number.isInteger(weatherNow.weather_code));
+assert.ok(
+  weatherNow.time >= Date.now() / 1000 - 7200 &&
+    weatherNow.time <= Date.now() / 1000 + 300,
+);
 const config = await (await fetch(`${base}/api/chat`)).json();
 assert.equal(typeof config.aiAvailable, "boolean");
 const response = await send(payload);

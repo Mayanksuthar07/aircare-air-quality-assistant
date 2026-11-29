@@ -138,6 +138,16 @@ export function AirGuide() {
             from your street or home. A reading older than two hours is not used
             for recommendations.
           </p>
+          <p>
+            Current weather comes from{" "}
+            <a href="https://open-meteo.com/en/docs">
+              Open-Meteo’s weather models
+            </a>
+            . Weather codes and day/night data control the decorative
+            background; weather does not determine AQI. Refresh requests fresh
+            data, with automatic checks every 10 minutes while this page is
+            visible.
+          </p>
         </details>
         <details>
           <summary>
@@ -161,11 +171,12 @@ export function AirGuide() {
           <p>
             There are no accounts or analytics. Your selected preferences, chat,
             and checkmarks stay in this visit and reset on reload. Public air
-            data loads directly from Open-Meteo, which receives the selected
-            city coordinates and your network connection information. Guided
-            answers run on this page. Enabling Gemini AI sends your question,
-            city, and preferences to the app server and Google. AirCare does not
-            save conversations. Providers have their own retention policies.
+            and weather data load directly from Open-Meteo, which receives the
+            selected city coordinates and your network connection information.
+            Guided answers run on this page. Enabling Gemini AI sends your
+            question, city, and preferences to the app server and Google.
+            AirCare does not save conversations. Providers have their own
+            retention policies.
           </p>
         </details>
       </section>

@@ -4,6 +4,8 @@ import "./theme.css";
 import "./air-scene.css";
 import "./city-picker.css";
 import "./experience.css";
+import "./weather-atmosphere.css";
+import "./live-dashboard.css";
 
 export const metadata: Metadata = {
   title: "AirCare — Your family’s winter-smog assistant",

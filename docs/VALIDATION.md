@@ -4,7 +4,7 @@ This records implementation checks, not an official competition score or a compr
 
 ## Automated checks
 
-- 40 decision and validation tests: AQI boundaries, household sensitivity, budgets, severe-air travel, future/stale readings, sanitized AI context, winter routines, intent routing, indoor priorities, community drafts and expected effects.
+- 49 decision and validation tests: AQI boundaries, household sensitivity, budgets, severe-air travel, future/stale readings, sanitized AI context, winter routines, intent routing, indoor priorities, community drafts and expected effects.
 - TypeScript validation and production compilation.
 - HTTP smoke check: public page, allowlisted provider redirect, fresh live AQI, guided answers, malformed inputs, cross-origin rejection, body limits, urgent guidance before data access, stale AI context rejection and request rate limiting.
 - GitHub Actions runs the unit tests, TypeScript check and build on main.
@@ -58,3 +58,14 @@ This check requires a real `mode: "ai"` response with fresh live data. It makes 
 - Browser checked city/state/NCR search, Trivandrum alias, empty search state, single-result Enter selection, and fresh Noida and Thiruvananthapuram readings.
 - At 1280px and 390px, the redesigned first screen displays the 3D city beside or below the air reading. No horizontal overflow was observed, including the longest city name.
 - Light/dark appearance, active/paused animation state, action-card explanations and error-free browser console were checked locally. The city remains explicitly decorative and independent of AQI.
+
+## Live weather and simplified dashboard
+
+- Added a validated, fixed-destination weather API route with independent air and weather loading. Unknown or stale weather selects a neutral appearance; weather never determines AQI.
+- Nine weather/client tests cover WMO mapping, missing values, stale/future timestamps, units and API interval, fixed provider URLs, cache expiry, force-refresh bypass, 429 cooldown and aborted-response handling. Total: 49 passing tests.
+- Refresh bypasses in-memory and browser caches. Automatic refresh runs while visible and online, about every 10 minutes; manual and automatic refresh preserve household settings and checklist progress.
+- Local browser: Delhi and Kochi returned clear weather; Chennai returned overcast, switching the atmosphere to five drifting cloud layers. Pause/resume controls were verified against computed cloud animation state.
+- Current AQI and particles, temperature, wind and precipitation are displayed with separate data-valid and fetched timestamps. Weather totals identify the API interval. No claim of exact street-level measurements is made.
+- Removed the repeated homepage question form and three duplicated action cards. Today/My plan remain; sources/privacy and detailed forecasts are on demand. Mobile viewport checked at 390px without horizontal overflow.
+
+- Manual Refresh was observed replacing Delhi AQI 227 with 228 and weather 16.5°C with 16.4°C as the provider advanced to the 23:30 IST interval. Checked timestamps include seconds; unchanged provider values are not treated as an error.

@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadBrowserAir } from "../lib/air-client";
+import { loadBrowserWeather } from "../lib/weather-client";
+import { type WeatherData } from "../lib/weather";
 import {
   DEFAULT_PROFILE,
   demoAir,
@@ -15,6 +17,9 @@ import {
 export function useAirCare() {
   const [city, setCity] = useState<City>("delhi");
   const [air, setAir] = useState<AirData | null>(null);
+  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
+  const [weatherError, setWeatherError] = useState("");
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -23,18 +28,25 @@ export function useAirCare() {
   const [sample, setSample] = useState(168);
   const [contextVersion, setContextVersion] = useState(0);
   const request = useRef({ id: 0, controller: null as AbortController | null });
+  const weatherRequest = useRef({
+    id: 0,
+    controller: null as AbortController | null,
+  });
+  const selectedCity = useRef<City>("delhi");
+  const lastRefresh = useRef(0);
+  const previewing = useRef(false);
   function resetContext() {
     setDone([]);
     setContextVersion((v) => v + 1);
   }
-  const fetchCity = useCallback((selected: City) => {
+  const fetchCity = useCallback((selected: City, force = false) => {
     const active = request.current;
     const id = ++active.id;
     active.controller?.abort();
     const abort = new AbortController();
     active.controller = abort;
     const timeout = setTimeout(() => abort.abort(), 12000);
-    return loadBrowserAir(selected, abort.signal)
+    return loadBrowserAir(selected, abort.signal, { force })
       .then((result) => {
         if (id === active.id) {
           setAir(result);
@@ -53,34 +65,138 @@ export function useAirCare() {
       })
       .finally(() => {
         clearTimeout(timeout);
-        if (id === active.id) setLoading(false);
+        if (id === active.id) {
+          active.controller = null;
+          setLoading(false);
+        }
       });
   }, []);
+  const fetchWeather = useCallback((selected: City, force = false) => {
+    const active = weatherRequest.current;
+    const id = ++active.id;
+    active.controller?.abort();
+    const abort = new AbortController();
+    active.controller = abort;
+    const timeout = setTimeout(() => abort.abort(), 12000);
+    return loadBrowserWeather(selected, abort.signal, { force })
+      .then((result) => {
+        if (id === active.id) {
+          setWeather(result);
+          setNow(Date.now() / 1000);
+        }
+      })
+      .catch((e: unknown) => {
+        if (id === active.id)
+          setWeatherError(
+            abort.signal.aborted
+              ? "The weather request took too long. Please try again."
+              : e instanceof Error
+                ? e.message
+                : "Unable to load current weather.",
+          );
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (id === active.id) {
+          active.controller = null;
+          setWeatherLoading(false);
+        }
+      });
+  }, []);
+
+  const reload = useCallback(
+    (selected: City, force: boolean) => {
+      previewing.current = false;
+      setError("");
+      setWeatherError("");
+      setLoading(true);
+      setWeatherLoading(true);
+      lastRefresh.current = Date.now();
+      // Each request handles its own result; one provider cannot hide the other.
+      return Promise.all([
+        fetchCity(selected, force),
+        fetchWeather(selected, force),
+      ]);
+    },
+    [fetchCity, fetchWeather],
+  );
+
   function loadCity(selected: City) {
+    const changed = selected !== selectedCity.current;
+    selectedCity.current = selected;
     setCity(selected);
-    setLoading(true);
-    setError("");
-    setAir(null);
-    resetContext();
-    return fetchCity(selected);
+    if (changed) {
+      setAir(null);
+      setWeather(null);
+      resetContext();
+    }
+    return reload(selected, !changed);
+  }
+  function refresh() {
+    return reload(selectedCity.current, true);
   }
   useEffect(() => {
     // Initial state already represents a loading Delhi request. Only user-driven
     // changes need the synchronous context reset performed by loadCity.
     const active = request.current;
+    const activeWeather = weatherRequest.current;
+    lastRefresh.current = Date.now();
     void fetchCity("delhi");
-    const interval = setInterval(() => setNow(Date.now() / 1000), 60000);
+    void fetchWeather("delhi");
+    const autoRefresh = () => {
+      if (
+        document.visibilityState !== "visible" ||
+        navigator.onLine === false ||
+        previewing.current ||
+        active.controller ||
+        activeWeather.controller ||
+        Date.now() - lastRefresh.current < 10 * 60_000
+      )
+        return;
+      void reload(selectedCity.current, true);
+    };
+    const interval = setInterval(() => {
+      setNow(Date.now() / 1000);
+      autoRefresh();
+    }, 60_000);
+    const onVisible = () => {
+      setNow(Date.now() / 1000);
+      autoRefresh();
+    };
+    const onOnline = () => {
+      if (
+        document.visibilityState === "visible" &&
+        !previewing.current &&
+        !active.controller &&
+        !activeWeather.controller
+      )
+        void reload(selectedCity.current, true);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
     return () => {
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
       active.id++;
       active.controller?.abort();
+      activeWeather.id++;
+      activeWeather.controller?.abort();
     };
-  }, [fetchCity]);
+  }, [fetchCity, fetchWeather, reload]);
   function preview(value: number) {
+    previewing.current = true;
     request.current.id++;
     request.current.controller?.abort();
+    request.current.controller = null;
+    weatherRequest.current.id++;
+    weatherRequest.current.controller?.abort();
+    weatherRequest.current.controller = null;
     setLoading(false);
+    setWeatherLoading(false);
     setError("");
+    setWeatherError("");
+    setWeather(null);
     setSample(value);
     setAir(demoAir(city, value));
     setNow(Date.now() / 1000);
@@ -91,7 +207,8 @@ export function useAirCare() {
     resetContext();
   }
   const stale = Boolean(air?.source === "live" && now - air.time > 7200);
-  const usable = air && !stale ? air : null;
+  const staleWeather = Boolean(weather && now - weather.time > 7200);
+  const usable = air && air.city === city && !stale ? air : null;
   const plan = usable ? makePlan(usable, profile, now) : [];
   const best = usable ? bestWindow(usable.hours, profile, now) : null;
   const hours =
@@ -106,6 +223,11 @@ export function useAirCare() {
   return {
     city,
     air: usable,
+    weather: weather && weather.city === city && !staleWeather ? weather : null,
+    weatherLoading,
+    weatherError: staleWeather
+      ? "This weather estimate is over two hours old. Refresh for current conditions."
+      : weatherError,
     profile,
     loading,
     error: stale
@@ -116,6 +238,7 @@ export function useAirCare() {
     sample,
     contextVersion,
     loadCity,
+    refresh,
     preview,
     updateProfile,
     plan,
