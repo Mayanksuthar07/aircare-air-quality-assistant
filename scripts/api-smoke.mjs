@@ -16,6 +16,20 @@ const send = (body, headers = {}) =>
   });
 assert.equal((await fetch(`${base}/`)).status, 200);
 assert.equal((await fetch(`${base}/api/air?city=__proto__`)).status, 400);
+const liveResponse = await fetch(`${base}/api/air?city=delhi`);
+assert.equal(
+  liveResponse.status,
+  200,
+  "Live provider must be available for this smoke check",
+);
+const live = await liveResponse.json();
+assert.equal(live.source, "live");
+assert.equal(live.city, "delhi");
+assert.ok(Number.isFinite(live.aqi) && live.aqi >= 0);
+assert.ok(
+  Math.abs(Date.now() / 1000 - live.time) <= 7200,
+  "Live reading must be fresh",
+);
 const config = await (await fetch(`${base}/api/chat`)).json();
 assert.equal(typeof config.aiAvailable, "boolean");
 const response = await send(payload);

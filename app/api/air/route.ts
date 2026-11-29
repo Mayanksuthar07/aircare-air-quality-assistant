@@ -14,7 +14,15 @@ export async function GET(request: Request) {
         "X-Content-Type-Options": "nosniff",
       },
     });
-  } catch {
+  } catch (error) {
+    // Fixed public provider only: never log user profiles, questions or headers.
+    console.error("air_provider_failure", {
+      city,
+      reason:
+        error instanceof Error
+          ? error.message.slice(0, 200)
+          : "Unknown failure",
+    });
     return Response.json(
       {
         error:

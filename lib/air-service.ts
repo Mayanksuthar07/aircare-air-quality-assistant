@@ -73,7 +73,8 @@ export async function getAir(city: City): Promise<AirData> {
       `https://air-quality-api.open-meteo.com/v1/air-quality?${params}`,
       { signal: AbortSignal.timeout(8000) },
     );
-    if (!response.ok) throw new Error("Air-quality provider unavailable");
+    if (!response.ok)
+      throw new Error(`Air-quality provider returned HTTP ${response.status}`);
     const data = parseAir(await response.json(), city);
     cache.set(city, { data, expires: Date.now() + 15 * 60_000 });
     return data;
