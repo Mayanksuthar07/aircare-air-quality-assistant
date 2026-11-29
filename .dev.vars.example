@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local use. Never commit real credentials.
+GEMINI_API_KEY=
+# Use a generateContent-compatible model available in your AI Studio account.
+GEMINI_MODEL=

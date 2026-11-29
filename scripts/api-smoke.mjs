@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+const base = process.argv[2] ?? "http://127.0.0.1:5173";
+const payload = {
+  question: "Can I cycle today?",
+  city: "delhi",
+  profile: { sensitive: true, budget: "free", commute: "active", time: "any" },
+  source: "demo",
+  demoAQI: 340,
+  useAI: false,
+};
+const send = (body, headers = {}) =>
+  fetch(`${base}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+assert.equal((await fetch(`${base}/`)).status, 200);
+assert.equal((await fetch(`${base}/api/air?city=__proto__`)).status, 400);
+const config = await (await fetch(`${base}/api/chat`)).json();
+assert.equal(typeof config.aiAvailable, "boolean");
+const response = await send(payload);
+assert.equal(response.status, 200);
+const answer = await response.json();
+assert.equal(answer.mode, "guided");
+assert.match(answer.answer, /postponing/);
+assert.equal(
+  (await send({ ...payload, question: "x".repeat(1001) })).status,
+  400,
+);
+assert.equal(
+  (
+    await send({
+      ...payload,
+      profile: { ...payload.profile, budget: "anything" },
+    })
+  ).status,
+  400,
+);
+assert.equal((await send({ ...payload, demoAQI: null })).status, 400);
+assert.equal(
+  (await send(payload, { Origin: "https://untrusted.example" })).status,
+  403,
+);
+assert.equal(
+  (await send({ ...payload, question: "x".repeat(9000) })).status,
+  413,
+);
+const emergency = await send({ ...payload, question: "I have chest pain" });
+assert.equal((await emergency.json()).mode, "safety");
+console.log(
+  "HTTP contract, validation, and safety checks passed. AI configured:",
+  config.aiAvailable,
+);

@@ -1,0 +1,116 @@
+# Saans — your clean-air companion
+
+**PromptWars · Main Challenge 06: Urban Air Quality Assistant**
+
+Saans turns city-level air-quality forecasts into practical daily choices for Indian households: how to adapt outdoor activity, reduce indoor pollution sources, commute thoughtfully, and help the neighbourhood. A deterministic planner provides explainable recommendations; an optional Gemini assistant explains the plan in natural language.
+
+## Try it
+
+Deployment address: [Saans](https://saans-mayank-air-quality.dearazalea.chatgpt.site).
+
+Repository: [Mayanksuthar07/saans-air-quality-assistant](https://github.com/Mayanksuthar07/saans-air-quality-assistant).
+
+Run locally with Node.js 22.13+ (Node 24 LTS recommended):
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by the server. No API key is required for current air-quality estimates, forecasts, personalized plans, sample scenarios, or guided answers.
+
+For a quick evaluation: choose **Hazardous** under sample scenarios, select **Walking or cycling**, and turn on **Extra care at home**. The plan moves exercise indoors and suggests less-exposed transport. Switch to **Good** to see the decision change. Every sample is visibly labeled and never substituted silently for live data.
+
+## Chosen vertical and persona
+
+**Urban Air Quality Assistant.** The primary persona is an urban Indian household balancing a commute, limited budget, and family members with different pollution sensitivities. Community actions are included for housing societies and school pickup areas.
+
+## Features
+
+- Current US AQI, PM2.5 and PM10 model estimates for eight Indian cities.
+- Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
+- Instant plans based on pollution category, household sensitivity, travel mode, and budget.
+- Four action areas: outdoor routine, indoor air, travel, and community; each includes its reasoning and qualitative impact.
+- Plan checkmarks and a downloadable plain-text plan with source links.
+- Clearly labeled fictional scenarios, explicit upstream outage state, and rejection of stale readings.
+- Optional server-side Gemini integration with a truthful rules-based fallback.
+- Responsive interface, semantic headings, labeled controls, keyboard focus, skip navigation, chart alternative, and reduced-motion support.
+
+## Approach and logic
+
+1. The server maps an allowlisted city ID to fixed coordinates. It requests Open-Meteo current US AQI and particles plus hourly US AQI, backed by CAMS model output.
+2. Input validation rejects missing, non-finite, negative, or stale readings. Missing pollutant values remain unavailable, never zero. Hourly gaps are omitted.
+3. A pure decision engine applies US EPA categories: 0–50, 51–100, 101–150, 151–200, 201–300, and 301+. Categories are computed from rounded AQI.
+4. Sensitive households receive stricter activity guidance. Hazardous/very unhealthy conditions move exercise indoors. Active travel is not encouraged when the plan calls for reduced exertion.
+5. Forecast selection excludes past hours, hours beyond the next 24 hours, and hours outside the selected daytime window. The lowest remaining value is described as **lower**, never automatically **safe**.
+6. No-cost budgets prioritize source control and cleaning. Other budgets may include properly sized HEPA filtration. Commute advice balances emissions and personal exposure; the app invents no quantified health, AQI, or carbon reduction.
+7. The optional AI receives the validated reading and deterministic plan. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
+
+## Generative AI
+
+**Development:** OpenAI Codex was used for implementation, test creation, debugging, and documentation.
+
+**Runtime:** Google Gemini's `generateContent` API is integrated server-side. To activate it, configure **both** `GEMINI_API_KEY` and `GEMINI_MODEL` as deployment environment variables. Select an available model supporting `generateContent` in your Google AI Studio account. Do not use a `NEXT_PUBLIC_` variable or put credentials in Git.
+
+For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two values, and restart the server. The file is ignored by Git. For Sites hosting, set them as runtime secrets before deployment.
+
+**Without these values, runtime responses are rules-based, not generated AI.** The interface discloses this. When configured, users explicitly opt in to sending their question, city and selected preferences to Google. Failed/empty/time-out AI responses fall back to a labeled guided answer. Model output is rendered as plain text, not HTML. A live provider call must be verified before claiming Gemini was used in a demo.
+
+## Code map
+
+| File                    | Responsibility                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `lib/air.ts`            | Types, city allowlist, AQI classification, planner, forecast selection, guided responses |
+| `lib/air-service.ts`    | Provider fetching, parsing, bounded cache and request coalescing                         |
+| `app/api/air/route.ts`  | Air-quality API and safe error states                                                    |
+| `app/api/chat/route.ts` | Request validation, rate limits, bounded input, AI prompt and fallback                   |
+| `app/page.tsx`          | Accessible interactive dashboard and assistant                                           |
+| `app/globals.css`       | Responsive design and motion preferences                                                 |
+| `tests/air.test.ts`     | Decision, boundary, missing-data and safety tests                                        |
+| `scripts/api-smoke.mjs` | HTTP contract and rejection checks against a running server                              |
+| `docs/DEMO.md`          | Short demonstration script                                                               |
+| `docs/SUBMISSION.md`    | Submission field drafts and final checklist                                              |
+
+The app uses React/TypeScript with Vinext (Next.js-compatible routing) and Cloudflare Workers. The `scripts/` and `worker/` directories include Sites runtime/build support. There is no database, analytics service, or dependency on an AI SDK.
+
+## Validation
+
+```sh
+npm test
+npm run typecheck
+npm run build
+# With the dev server running:
+node scripts/api-smoke.mjs http://127.0.0.1:5173
+```
+
+Tests cover every category boundary, invalid and stale provider data, null forecast points, time windows, household sensitivity, hazardous-air travel advice, budget differences, fictional-data labeling, profile validation, guided intent routing, and urgent symptom handling. GitHub Actions runs tests, TypeScript checks, and the production build.
+
+## Security and privacy
+
+- API keys remain server-side. The app never saves chat content, health profiles, or precise user locations.
+- Fixed upstream URLs and city allowlisting prevent arbitrary URL fetches.
+- The chat endpoint checks origin, JSON content type, schema, question length (1,000 characters), and streamed request size (8 KB).
+- An 8-requests/minute per-IP limiter and bounded 1,000-entry map provide best-effort per-isolate abuse control. **This is not a distributed quota.** Set provider spending limits; use a durable gateway limit before a large public rollout.
+- The air endpoint caches eight city entries for 15 minutes and coalesces simultaneous requests. Upstream calls have timeouts.
+- No secrets, dependency directories, generated builds, or demo videos belong in the submission repository.
+- Sample scenarios are not medical facts. General environmental guidance cannot diagnose symptoms or determine individual safety. Prompt instructions reduce, but do not eliminate, AI errors.
+
+## Assumptions and limitations
+
+- **US EPA AQI, not Indian CPCB AQI.** Both the interface and exports identify the scale. Values should not be compared directly with a CPCB AQI number.
+- Open-Meteo/CAMS supplies model estimates, not live ground-station measurements. Global model resolution is approximately 45 km; neighbourhood conditions can differ.
+- No indoor sensor data is available. The app never claims to know indoor AQI or air-exposure reductions.
+- All supported cities use IST. The default is New Delhi; choosing a city does not request geolocation permission.
+- Preferences and checkmarks are held in memory and reset on reload. Chat sends current context only; it does not send conversation history. Each question is independent.
+- Open-Meteo's free service is used for this non-commercial challenge; review its terms before commercial deployment.
+- The MVP is in English and supports eight cities. Further localization and assistive-technology audits are future work.
+
+## Sources
+
+- [Open-Meteo air-quality API](https://open-meteo.com/en/docs/air-quality-api) and [Copernicus Atmosphere Monitoring Service](https://atmosphere.copernicus.eu/): data, attribution, model resolution, and forecast limitations.
+- [AirNow AQI basics](https://www.airnow.gov/aqi/aqi-basics/): US EPA categories.
+- [AirNow air quality and health](https://www.airnow.gov/air-quality-and-health/): activity guidance.
+- [EPA indoor air and changing outdoor environments](https://www.epa.gov/indoor-air-quality-iaq/indoor-air-quality-and-changing-outdoor-environments): indoor/outdoor tradeoffs.
+- [Gemini generateContent reference](https://ai.google.dev/api/generate-content): optional runtime AI integration.
+
+Data attribution: Open-Meteo and CAMS. Original UI illustration is authored SVG; no downloaded stock imagery or video is bundled.
