@@ -233,7 +233,7 @@ export function makePlan(
       reason:
         "Your travel preference is combined with the air-quality category and household sensitivity.",
       impact:
-        "Fewer vehicle trips and less idling reduce emissions at their source. Saans does not claim a measured personal pollution or CO₂ saving.",
+        "Fewer vehicle trips and less idling reduce emissions at their source. Vayra does not claim a measured personal pollution or CO₂ saving.",
     },
     {
       id: "community",
@@ -297,7 +297,7 @@ export function guidedReply(
       question,
     )
   )
-    return "Severe breathing difficulty or chest pain needs urgent medical help. Contact local emergency services now. Saans cannot assess symptoms or provide emergency care.";
+    return "Severe breathing difficulty or chest pain needs urgent medical help. Contact local emergency services now. Vayra cannot assess symptoms or provide emergency care.";
   const selected = /window|indoor|purif|home|budget|ventilat|plant/i.test(
     question,
   )

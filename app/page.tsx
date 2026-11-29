@@ -208,13 +208,13 @@ export default function Home() {
   }
   function downloadPlan() {
     if (!usable) return;
-    const text = `SAANS — YOUR CLEAN-AIR PLAN\n${CITIES[city].name} | ${usable.source === "demo" ? "SAMPLE SCENARIO — NOT LIVE" : "Open-Meteo / CAMS model estimate"}\nUS EPA AQI: ${usable.aqi} (${band?.name})\nValid time: ${new Date(usable.time * 1000).toISOString()}\n\n${plan.map((p) => `${p.title}\n${p.detail}\nWhy: ${p.reason}\n${p.impact}`).join("\n\n")}\n\nGeneral guidance, not medical advice. US AQI is not Indian CPCB AQI. Follow local advisories.\nSources:\n${Object.values(SOURCES).join("\n")}`;
+    const text = `VAYRA — YOUR CLEAN-AIR PLAN\n${CITIES[city].name} | ${usable.source === "demo" ? "SAMPLE SCENARIO — NOT LIVE" : "Open-Meteo / CAMS model estimate"}\nUS EPA AQI: ${usable.aqi} (${band?.name})\nValid time: ${new Date(usable.time * 1000).toISOString()}\n\n${plan.map((p) => `${p.title}\n${p.detail}\nWhy: ${p.reason}\n${p.impact}`).join("\n\n")}\n\nGeneral guidance, not medical advice. US AQI is not Indian CPCB AQI. Follow local advisories.\nSources:\n${Object.values(SOURCES).join("\n")}`;
     const url = URL.createObjectURL(
       new Blob([text], { type: "text/plain;charset=utf-8" }),
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "saans-clean-air-plan.txt";
+    link.download = "vayra-clean-air-plan.txt";
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -224,15 +224,15 @@ export default function Home() {
         Skip to main content
       </a>
       <aside className="sidebar">
-        <a className="brand" href="#today" aria-label="Saans home">
+        <a className="brand" href="#today" aria-label="Vayra home">
           <span className="brand-icon">
             <Wind size={26} />
           </span>
           <span>
-            saans<span className="brand-dot">.</span>
+            vayra<span className="brand-dot">.</span>
           </span>
         </a>
-        <div className="brand-sub">A little care. A better breath.</div>
+        <div className="brand-sub">Know your air. Plan your day.</div>
         <nav aria-label="Main navigation">
           {[
             { id: "today", name: "Your air today", Icon: LayoutDashboard },
@@ -290,7 +290,7 @@ export default function Home() {
           </div>
           <a href="#assistant" className="ask-top">
             <Sparkles size={16} />
-            Ask Saans
+            Ask Vayra
           </a>
         </header>
         <main id="main">
@@ -790,7 +790,7 @@ export default function Home() {
                   <Wind size={20} />
                 </span>
                 <p>
-                  Hi, I’m Saans. What would make breathing a little easier
+                  Hi, I’m Vayra. What would make breathing a little easier
                   today?
                 </p>
               </div>
@@ -839,7 +839,7 @@ export default function Home() {
                 }}
               >
                 <label className="sr-only" htmlFor="question">
-                  Ask Saans a question
+                  Ask Vayra a question
                 </label>
                 <div className="chat-input">
                   <input
@@ -864,7 +864,7 @@ export default function Home() {
                 </div>
                 <p className="chat-consent">
                   Sending shares your question, selected city, and preferences
-                  with this app’s server. No conversation is saved by Saans.
+                  with this app’s server. No conversation is saved by Vayra.
                 </p>
                 {aiAvailable ? (
                   <label className="ai-consent">
@@ -983,7 +983,7 @@ export default function Home() {
                 stations.
               </p>
               <p>
-                <strong>General guidance, not medical advice.</strong> Saans
+                <strong>General guidance, not medical advice.</strong> Vayra
                 uses the US EPA AQI scale, which differs from India’s CPCB AQI.
                 Follow local advisories and your clinician’s guidance. Seek
                 urgent help for severe breathing difficulty or chest pain.
@@ -999,7 +999,7 @@ export default function Home() {
           <footer>
             <a className="footer-brand" href="#today">
               <Wind size={20} />
-              saans.
+              vayra.
             </a>
             <span>Built for better everyday choices.</span>
             <span>PromptWars · Main Challenge 06</span>

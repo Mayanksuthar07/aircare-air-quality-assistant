@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Saans — Your clean-air companion",
+  title: "Vayra — Your clean-air companion",
   description:
     "Know your air. Plan a better day. Personalized air-quality guidance for your home, commute, and community.",
   icons: {

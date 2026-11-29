@@ -1,14 +1,14 @@
-# Saans — your clean-air companion
+# Vayra — your clean-air companion
 
 **PromptWars · Main Challenge 06: Urban Air Quality Assistant**
 
-Saans turns city-level air-quality forecasts into practical daily choices for Indian households: how to adapt outdoor activity, reduce indoor pollution sources, commute thoughtfully, and help the neighbourhood. A deterministic planner provides explainable recommendations; an optional Gemini assistant explains the plan in natural language.
+Vayra turns city-level air-quality forecasts into practical daily choices for Indian households: how to adapt outdoor activity, reduce indoor pollution sources, commute thoughtfully, and help the neighbourhood. A deterministic planner provides explainable recommendations; an optional Gemini assistant explains the plan in natural language.
 
 ## Try it
 
-Deployment address: [Saans](https://saans-mayank-air-quality.dearazalea.chatgpt.site).
+Deployment address: [Vayra](https://vayra-mayank-air-quality.dearazalea.chatgpt.site).
 
-Repository: [Mayanksuthar07/saans-air-quality-assistant](https://github.com/Mayanksuthar07/saans-air-quality-assistant).
+Repository: [Mayanksuthar07/vayra-air-quality-assistant](https://github.com/Mayanksuthar07/vayra-air-quality-assistant).
 
 Run locally with Node.js 22.13+ (Node 24 LTS recommended):
 

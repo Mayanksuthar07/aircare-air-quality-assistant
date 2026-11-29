@@ -1,4 +1,4 @@
-name: Validate Saans
+name: Validate Vayra
 on:
   push:
     branches: [main]

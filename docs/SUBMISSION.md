@@ -1,11 +1,11 @@
 # Submission preparation
 
 Challenge: **Main Challenge 06 — Urban Air Quality Assistant**
-Project name: **Saans — your clean-air companion**
+Project name: **Vayra — your clean-air companion**
 
 ## Changes/updates field (under 1,024 characters)
 
-Built Saans, an Urban Air Quality Assistant for Indian households. It combines Open-Meteo/CAMS model estimates and a 24-hour forecast with explainable plans based on household sensitivity, commute, budget, and preferred outdoor hours. The app includes indoor-air guidance, lower-emission travel and community actions, clear sample scenarios, plan checkmarks, and a downloadable plan. It explicitly identifies the US EPA AQI scale and does not misrepresent model estimates as local sensor measurements. The responsive interface supports keyboard navigation and accessible forecast tables. Server-side validation, request limits, timeouts, caching, and automated tests cover core decision and error paths. Optional Gemini integration adds contextual explanations, with an honestly labeled guided fallback.
+Built Vayra, an Urban Air Quality Assistant for Indian households. It combines Open-Meteo/CAMS model estimates and a 24-hour forecast with explainable plans based on household sensitivity, commute, budget, and preferred outdoor hours. The app includes indoor-air guidance, lower-emission travel and community actions, clear sample scenarios, plan checkmarks, and a downloadable plan. It explicitly identifies the US EPA AQI scale and does not misrepresent model estimates as local sensor measurements. The responsive interface supports keyboard navigation and accessible forecast tables. Server-side validation, request limits, timeouts, caching, and automated tests cover core decision and error paths. Optional Gemini integration adds contextual explanations, with an honestly labeled guided fallback.
 
 ## GenAI services field — choose the truthful version
 
@@ -17,11 +17,11 @@ OpenAI Codex was used for implementation, tests, debugging, and documentation. G
 
 ## LinkedIn draft — review before posting
 
-I built Saans for PromptWars Main Challenge 06: Urban Air Quality Assistant.
+I built Vayra for PromptWars Main Challenge 06: Urban Air Quality Assistant.
 
-The goal: help urban households turn air-quality numbers into practical choices. Saans adapts advice to commute, budget, household sensitivity, and preferred outdoor hours. It includes forecasts, indoor-air tips, community actions, and explanations of why each step helps.
+The goal: help urban households turn air-quality numbers into practical choices. Vayra adapts advice to commute, budget, household sensitivity, and preferred outdoor hours. It includes forecasts, indoor-air tips, community actions, and explanations of why each step helps.
 
-I used OpenAI Codex to build and test the application. One design choice I focused on: being clear about data limits. Saans labels model estimates and sample scenarios, identifies the AQI scale, and never treats a lower forecast as automatically safe.
+I used OpenAI Codex to build and test the application. One design choice I focused on: being clear about data limits. Vayra labels model estimates and sample scenarios, identifies the AQI scale, and never treats a lower forecast as automatically safe.
 
 Try it: [insert verified live URL]
 Code: [insert public repository URL]
