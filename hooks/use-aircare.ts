@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { loadBrowserAir } from "../lib/air-client";
 import {
   DEFAULT_PROFILE,
@@ -22,55 +22,63 @@ export function useAirCare() {
   const [done, setDone] = useState<string[]>([]);
   const [sample, setSample] = useState(168);
   const [contextVersion, setContextVersion] = useState(0);
-  const requestId = useRef(0);
-  const controller = useRef<AbortController | null>(null);
+  const request = useRef({ id: 0, controller: null as AbortController | null });
   function resetContext() {
     setDone([]);
     setContextVersion((v) => v + 1);
   }
-  async function loadCity(selected: City) {
-    const id = ++requestId.current;
-    controller.current?.abort();
+  const fetchCity = useCallback((selected: City) => {
+    const active = request.current;
+    const id = ++active.id;
+    active.controller?.abort();
     const abort = new AbortController();
-    controller.current = abort;
+    active.controller = abort;
     const timeout = setTimeout(() => abort.abort(), 12000);
+    return loadBrowserAir(selected, abort.signal)
+      .then((result) => {
+        if (id === active.id) {
+          setAir(result);
+          setNow(Date.now() / 1000);
+        }
+      })
+      .catch((e: unknown) => {
+        if (id === active.id)
+          setError(
+            abort.signal.aborted
+              ? "The data request took too long. Please try again."
+              : e instanceof Error
+                ? e.message
+                : "Unable to load live data.",
+          );
+      })
+      .finally(() => {
+        clearTimeout(timeout);
+        if (id === active.id) setLoading(false);
+      });
+  }, []);
+  function loadCity(selected: City) {
     setCity(selected);
     setLoading(true);
     setError("");
     setAir(null);
     resetContext();
-    try {
-      const result = await loadBrowserAir(selected, abort.signal);
-      if (id === requestId.current) {
-        setAir(result);
-        setNow(Date.now() / 1000);
-      }
-    } catch (e) {
-      if (id === requestId.current)
-        setError(
-          abort.signal.aborted
-            ? "The data request took too long. Please try again."
-            : e instanceof Error
-              ? e.message
-              : "Unable to load live data.",
-        );
-    } finally {
-      clearTimeout(timeout);
-      if (id === requestId.current) setLoading(false);
-    }
+    return fetchCity(selected);
   }
   useEffect(() => {
-    void loadCity("delhi");
+    // Initial state already represents a loading Delhi request. Only user-driven
+    // changes need the synchronous context reset performed by loadCity.
+    const active = request.current;
+    void fetchCity("delhi");
     const interval = setInterval(() => setNow(Date.now() / 1000), 60000);
     return () => {
       clearInterval(interval);
-      requestId.current++;
-      controller.current?.abort();
+      active.id++;
+      active.controller?.abort();
     };
-  }, []);
+  }, [fetchCity]);
   function preview(value: number) {
-    requestId.current++;
-    controller.current?.abort();
+    request.current.id++;
+    request.current.controller?.abort();
     setLoading(false);
     setError("");
     setSample(value);

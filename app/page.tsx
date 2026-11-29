@@ -1,16 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
-  Users,
   Sparkles,
   RefreshCw,
   MapPin,
   ShieldCheck,
-  Footprints,
-  House,
   LayoutDashboard,
   ListChecks,
-  Compass,
   BookOpen,
   SlidersHorizontal,
   FlaskConical,
@@ -20,13 +16,7 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import {
-  CITIES,
-  HOUSEHOLDS,
-  DEFAULT_PROFILE,
-  category,
-  timeLabel,
-} from "../lib/air";
+import { CITIES, category, timeLabel } from "../lib/air";
 import { useAirCare } from "../hooks/use-aircare";
 import {
   Brand,
@@ -38,14 +28,13 @@ import {
 import { Forecast } from "../components/forecast";
 import { DailyPlan } from "../components/daily-plan";
 import { Assistant } from "../components/assistant";
-import { Explore } from "../components/explore";
+import { AirScene } from "../components/air-scene";
 import { AirGuide } from "../components/air-guide";
 import { AssistantStart } from "../components/assistant-start";
 
 const TABS = [
   { id: "today", label: "Today", Icon: LayoutDashboard },
   { id: "plan", label: "My plan", Icon: ListChecks },
-  { id: "explore", label: "Explore", Icon: Compass },
   { id: "guide", label: "Air guide", Icon: BookOpen },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -344,125 +333,14 @@ export default function Home() {
                   </details>
                 </div>
               </section>
-              <AssistantStart
-                air={air}
-                profile={profile}
-                onAsk={openAssistant}
-              />
-              <section className="today-actions" aria-labelledby="today-title">
-                <div className="section-heading">
-                  <div>
-                    <span className="eyebrow">
-                      {HOUSEHOLDS[profile.household].toUpperCase()} ·{" "}
-                      {CITIES[city].name.toUpperCase()}
-                    </span>
-                    <h2 id="today-title">What can we change today?</h2>
-                  </div>
-                  <button
-                    className="text-button"
-                    onClick={() => navigate("plan", true)}
-                  >
-                    See all steps
-                  </button>
-                </div>
-                <div className="quick-card-grid">
-                  <button
-                    className="quick-card"
-                    onClick={() => navigate("plan", true)}
-                  >
-                    <span className="feature-icon activity">
-                      <Footprints size={23} />
-                    </span>
-                    <span className="quick-label">YOUR DAILY ROUTINE</span>
-                    <h3>{plan[0]?.title ?? "Check your city’s air"}</h3>
-                    <p>
-                      {plan.length
-                        ? "A routine that responds to the air."
-                        : "We’ll help you decide your next step."}
-                    </p>
-                    <span className="quick-link">
-                      See the choice & its impact
-                    </span>
-                  </button>
-                  <button
-                    className="quick-card"
-                    onClick={() => navigate("plan", true)}
-                  >
-                    <span className="feature-icon home">
-                      <House size={23} />
-                    </span>
-                    <span className="quick-label">INDOOR AIR HACKS</span>
-                    <h3>
-                      {band && band.level >= 2
-                        ? "Start with a cleaner-air room"
-                        : "Build a better indoor routine"}
-                    </h3>
-                    <p>
-                      Changes for your budget, cooking, cleaning, and smoke.
-                    </p>
-                    <span className="quick-link">See my indoor plan</span>
-                  </button>
-                  <button
-                    className="quick-card"
-                    onClick={() => navigate("plan", true)}
-                  >
-                    <span className="feature-icon timing">
-                      <Users size={23} />
-                    </span>
-                    <span className="quick-label">YOUR COMMUNITY</span>
-                    <h3>{plan[3]?.title ?? "Make clean air a shared habit"}</h3>
-                    <p>
-                      A practical action and a draft for your school, workplace,
-                      or neighbourhood.
-                    </p>
-                    <span className="quick-link">Prepare a community note</span>
-                  </button>
-                </div>
-              </section>
-              <section className="starter-strip">
-                <div>
-                  <span className="starter-icon">
-                    <SlidersHorizontal size={22} />
-                  </span>
-                  <div>
-                    <h3>A plan that feels like yours.</h3>
-                    <p>Start with a profile. Fine-tune whenever you like.</p>
-                  </div>
-                </div>
-                <div className="preset-buttons">
-                  <button
-                    onClick={() => state.updateProfile({ ...DEFAULT_PROFILE })}
-                  >
-                    Everyday
-                  </button>
-                  <button
-                    aria-pressed={profile.household === "mixed"}
-                    onClick={() =>
-                      state.updateProfile({
-                        ...profile,
-                        household: "mixed",
-                        sensitive: true,
-                      })
-                    }
-                  >
-                    Family care
-                  </button>
-                  <button
-                    aria-pressed={profile.commute === "active"}
-                    onClick={() =>
-                      state.updateProfile({ ...profile, commute: "active" })
-                    }
-                  >
-                    Active commute
-                  </button>
-                  <button
-                    className="preset-custom"
-                    onClick={() => setPreferences(true)}
-                  >
-                    Customize
-                  </button>
-                </div>
-              </section>
+              <div className="assistant-scene-grid">
+                <AssistantStart
+                  air={air}
+                  profile={profile}
+                  onAsk={openAssistant}
+                />
+                <AirScene motion={motion} />
+              </div>
               <Forecast hours={hours} best={best} loading={loading} />
             </>
           )}
@@ -475,14 +353,6 @@ export default function Home() {
               done={done}
               toggleDone={state.toggleDone}
               personalize={() => setPreferences(true)}
-            />
-          )}
-          {active === "explore" && (
-            <Explore
-              city={city}
-              profile={profile}
-              preview={state.preview}
-              onToday={() => navigate("today", true)}
             />
           )}
           {active === "guide" && <AirGuide />}

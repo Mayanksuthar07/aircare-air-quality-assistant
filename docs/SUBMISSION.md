@@ -5,15 +5,11 @@ Project name: **AirCare — your clean-air companion**
 
 ## Changes/updates field (under 1,024 characters)
 
-Built AirCare for families and communities navigating winter smog. City-level Open-Meteo/CAMS estimates and forecasts guide plans tailored to children/older adults, commute, budget, indoor pollution sources and preferred hours. The homepage foregrounds the assistant and family setup. Plans show “Instead of / Try this / expected effect,” separating exposure from emissions. Cooking, dust and smoke tips complement winter routines and school, workplace or neighbourhood actions with copyable community drafts. The app includes city comparison, fictional scenario testing, accessible forecast tables and downloadable checklists. It identifies the US EPA AQI scale and model-data limits. Input validation, timeouts, caching and 37 automated tests cover core decisions. Server-side Gemini is integrated with explicit opt-in and a labeled guided fallback; live AI requires configured credentials and verification.
+Built AirCare for families and communities navigating winter smog. Open-Meteo/CAMS estimates and forecasts guide plans tailored to household sensitivity, commute, budget, indoor sources and preferred hours. Three focused sections—Today, My plan and Air guide—keep family setup and the assistant easy to reach. Plans explain alternatives and expected effects, with winter routines, indoor-air tips, community drafts and downloadable checklists. A decorative CSS 3D city offers drag/rotate controls, light/dark themes and motion controls. The app identifies US EPA AQI and model-data limits. Validation includes 37 automated tests. Server-side Gemini, with explicit opt-in and a labeled guided fallback, was verified on the public deployment on 29 November 2026 using a fresh Delhi estimate.
 
-## GenAI services field — choose the truthful version
+## GenAI services field
 
-**Before live Gemini is configured and verified:**
-OpenAI Codex was used to implement the application, develop and run tests, debug the interface, and prepare documentation. The application includes a server-side Google Gemini integration for contextual air-quality explanations, but it is not active without deployment credentials. The running fallback is deterministic and clearly labeled rules-based; it is not presented as generated AI.
-
-**After a live Gemini response is verified:**
-OpenAI Codex was used for implementation, tests, debugging, and documentation. Google Gemini is used server-side to explain the user's air-quality plan and answer questions about commute, indoor air, and daily routines. The model receives the displayed AQI estimate, validated for shape and freshness, selected preferences, and a server-computed plan. Keys stay on the server; users opt in to sending context to Google. Deterministic rules provide core decisions and a clearly labeled fallback when AI is unavailable.
+OpenAI Codex was used for implementation, tests, debugging and documentation. Google Gemini (`gemini-3.5-flash-lite`) runs server-side to explain the user's air-quality plan and answer questions about commute, indoor air and daily routines. Live generation was verified on 29 November 2026 against the public deployment: `scripts/ai-smoke.mjs` returned `mode: "ai"` using a fresh Delhi estimate. Gemini receives the displayed estimate, validated for shape and freshness, selected preferences and a server-computed plan. Keys stay on the server; users opt in to sending context to Google. Deterministic rules provide core decisions and a labeled fallback when AI is unavailable.
 
 ## LinkedIn draft — review before posting
 
@@ -21,10 +17,10 @@ I built AirCare for PromptWars Main Challenge 06: Urban Air Quality Assistant.
 
 The goal: help urban households turn air-quality numbers into practical choices. AirCare adapts advice to commute, budget, household sensitivity, and preferred outdoor hours. It includes forecasts, indoor-air tips, community actions, and explanations of why each step helps.
 
-I used OpenAI Codex to build and test the application. One design choice I focused on: being clear about data limits. AirCare labels model estimates and sample scenarios, identifies the AQI scale, and never treats a lower forecast as automatically safe.
+I used OpenAI Codex to build and test the application, and Google Gemini powers optional explanations with explicit user opt-in. One design choice I focused on: being clear about data limits. AirCare labels model estimates, identifies the AQI scale, and never treats a lower forecast as automatically safe.
 
-Try it: [insert verified live URL]
-Code: [insert public repository URL]
+Try it: https://aircare-mayank.dearazalea.chatgpt.site
+Code: https://github.com/Mayanksuthar07/aircare-air-quality-assistant
 
 #PromptWars #BuildWithAI #AirQuality #ResponsibleAI
 
@@ -34,7 +30,8 @@ Code: [insert public repository URL]
 - Exactly one remote branch, main; repository under 10 MB.
 - Live deployment opens without account access restrictions.
 - README covers vertical, approach, running instructions, assumptions, and AI status.
-- Live Gemini response verified before selecting the second AI-usage paragraph.
+- Live Gemini response verified on the public deployment on 29 November 2026; rerun the AI smoke check if credentials or runtime configuration changes.
+- Final simplified navigation and decorative 3D city checked in-browser before recording; see VALIDATION.md.
 - Demo video uploaded and accessible; insert its real URL.
 - LinkedIn draft reviewed and posted; insert the post URL.
 - Submission fields checked before consuming one of the three attempts.

@@ -17,23 +17,25 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by the server. No API key is required for current air-quality estimates, forecasts, personalized plans, sample scenarios, or guided answers.
+Open the local URL printed by the server. No API key is required for current air-quality estimates, forecasts, personalized plans, or guided answers.
 
-For a quick evaluation: choose **Build my family’s plan → Family with children → Walking or cycling → Cooking fumes → School community**, then **Show my personalized plan**. On a high-pollution day, the plan moves active play indoors, suggests less-exposed travel, tackles cooking fumes, and prepares a school pickup note. Use **Explore → A high-pollution day / A clearer day** to compare decisions. Samples remain explicitly fictional.
+For a quick evaluation: choose a city, then **Build my family’s plan → Family with children → Walking or cycling → Cooking fumes → School community**, followed by **Show my personalized plan**. On a high-pollution day, the plan moves active play indoors, suggests less-exposed travel, tackles cooking fumes, and prepares a school pickup note. Return to Today to rotate the decorative 3D city, or open the assistant, opt in to Gemini, and ask “How should my child travel to school today?”
+
+**Live Gemini verified on 29 November 2026:** `scripts/ai-smoke.mjs` passed against the public deployment with a fresh Delhi estimate and returned `mode: "ai"`. The server is configured with `gemini-3.5-flash-lite`.
 
 ## Alignment with Main Challenge 06
 
-| Requirement                                        | User-facing behavior                                                                                                                 | Status                                                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| GenAI-powered assistant                            | Server-side Gemini interprets the current question and explains an independently computed plan; explicit opt-in and labeled fallback | Integration present; real Gemini generation still requires deployment credentials and a passing live AI check |
-| Families and communities                           | Child/older-adult household profiles plus school, workplace and neighbourhood plans and copyable community drafts                    | Implemented                                                                                                   |
-| Severe winter smog                                 | AQI-dependent activity guidance and a winter routine covering essential trips, heating and ventilation                               | Implemented                                                                                                   |
-| Low-emission routines and sustainable alternatives | Travel/source-control alternatives with “Instead of”, “Try this” and expected effects                                                | Implemented                                                                                                   |
-| Indoor air quality hacks                           | Budget-aware tips tailored to cooking fumes, dust, smoke or general indoor air                                                       | Implemented                                                                                                   |
-| Location and lifestyle                             | Eight city choices, household, sensitivity, travel mode, budget, indoor priority, community and preferred hours                      | Implemented within the documented city coverage                                                               |
-| Direct impact explained                            | Every action distinguishes exposure, indoor sources or emissions; no invented numerical savings                                      | Implemented                                                                                                   |
+| Requirement                                        | User-facing behavior                                                                                                                 | Status                                                                   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| GenAI-powered assistant                            | Server-side Gemini interprets the current question and explains an independently computed plan; explicit opt-in and labeled fallback | Live Gemini response verified on the public deployment, 29 November 2026 |
+| Families and communities                           | Child/older-adult household profiles plus school, workplace and neighbourhood plans and copyable community drafts                    | Implemented                                                              |
+| Severe winter smog                                 | AQI-dependent activity guidance and a winter routine covering essential trips, heating and ventilation                               | Implemented                                                              |
+| Low-emission routines and sustainable alternatives | Travel/source-control alternatives with “Instead of”, “Try this” and expected effects                                                | Implemented                                                              |
+| Indoor air quality hacks                           | Budget-aware tips tailored to cooking fumes, dust, smoke or general indoor air                                                       | Implemented                                                              |
+| Location and lifestyle                             | Eight city choices, household, sensitivity, travel mode, budget, indoor priority, community and preferred hours                      | Implemented within the documented city coverage                          |
+| Direct impact explained                            | Every action distinguishes exposure, indoor sources or emissions; no invented numerical savings                                      | Implemented                                                              |
 
-The website being public, current model data loading, and runtime GenAI working are three separate checks. **A public URL alone does not satisfy the GenAI requirement.**
+The public deployment, fresh model-data loading, and runtime Gemini generation were checked separately. See [validation](docs/VALIDATION.md) for scope and remaining interface checks.
 
 ## Chosen vertical and persona
 
@@ -41,21 +43,20 @@ The website being public, current model data loading, and runtime GenAI working 
 
 ## Features
 
-- Four simple sections: Today, My plan, Explore, and Air guide; advanced settings open on demand.
-- One-tap Everyday, Family care, and Active commute profiles, with full preference controls.
+- Three focused sections: Today, My plan, and Air guide; assistant and preferences open on demand.
+- Family setup with full controls for household, commute, budget, indoor sources, community and preferred hours.
 - Assistant entry on the homepage with a visible guided/AI connection status.
 - Household-specific plans, indoor-source preferences, and school/workplace/neighbourhood actions.
 - Explicit alternatives and copyable community notes with data provenance, without exposing household details or posting automatically.
-- Live side-by-side city comparison with timestamps and honest missing-data states.
 - Current US AQI, PM2.5 and PM10 model estimates for eight Indian cities.
 - Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
 - Instant plans based on pollution category, household sensitivity, travel mode, and budget.
 - Four action areas: outdoor routine, indoor air, travel, and community; each visibly explains its expected effect, distinguishing exposure from emissions.
 - An expandable winter-smog routine covers leaving home, essential trips, and safe indoor heating.
-- Larger status text and explicit reading/fetch timestamps make live estimates and samples easier to distinguish.
+- Larger status text and explicit reading/fetch timestamps make data freshness clear.
 - Plan checkmarks, copy-to-clipboard, and a downloadable plain-text plan with source links.
-- Clearly labeled fictional scenarios, explicit upstream outage state, and rejection of stale readings.
-- An interactive five-level smog simulator changes its illustrated haze and advice with the selected sample AQI; live readings stay unchanged until the user explicitly opens a sample.
+- Explicit upstream outage state and rejection of stale readings.
+- An interactive CSS 3D city with drag, rotate and reset controls. It is a decorative illustration, not a representation of measured pollution.
 - Short city/cloud entrances, tactile buttons, card hover effects and checklist completion feedback; all nonessential motion respects reduced-motion preferences.
 - Calm midnight/teal and daylight themes, with an accessible theme switch and pause/resume control for ambient effects. Appearance choices last for the current page visit.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
@@ -75,13 +76,13 @@ The website being public, current model data loading, and runtime GenAI working 
 
 **Development:** OpenAI Codex was used for implementation, test creation, debugging, and documentation.
 
-**Runtime:** Google Gemini's `generateContent` API is integrated server-side. To activate it, configure **both** `GEMINI_API_KEY` and `GEMINI_MODEL` as deployment environment variables. Select an available model supporting `generateContent` in your Google AI Studio account. Do not use a `NEXT_PUBLIC_` variable or put credentials in Git.
+**Runtime:** Google Gemini's `generateContent` API runs server-side. The public deployment has **both** `GEMINI_API_KEY` and `GEMINI_MODEL` configured, with model `gemini-3.5-flash-lite`. On 29 November 2026, `scripts/ai-smoke.mjs` confirmed a real `mode: "ai"` response using a fresh Delhi estimate. Keys are never exposed through a `NEXT_PUBLIC_` variable or committed to Git.
 
-Suggested model: `gemini-3.5-flash-lite`, a stable text-output model with a free tier subject to project eligibility and quotas ([official model reference](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)). The request keeps model sampling defaults and allows up to 2,048 total output/thinking tokens while asking for an answer under 180 words. A provider call must still succeed before claiming AI is active.
+The configured model is a stable text-output model with a free tier subject to project eligibility and quotas ([official model reference](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)). The request keeps model sampling defaults and allows up to 2,048 total output/thinking tokens while asking for an answer under 180 words.
 
 For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two values, and restart the server. The file is ignored by Git. For Sites hosting, set them as runtime secrets before deployment.
 
-**Without these values, runtime responses are rules-based, not generated AI.** The interface discloses this. When configured, users explicitly opt in to sending their question, city and selected preferences to Google. Failed/empty/time-out AI responses fall back to a labeled guided answer. Model output is rendered as plain text, not HTML. A live provider call must be verified before claiming Gemini was used in a demo.
+**Without these values, runtime responses are rules-based, not generated AI.** The interface discloses this. Users explicitly opt in to sending their question, city and selected preferences to Google. Failed/empty/time-out AI responses fall back to a labeled guided answer. Model output is rendered as plain text, not HTML. The successful deployment check establishes that Gemini worked at that time; individual requests remain subject to provider availability and quota.
 
 ## Code map
 
@@ -96,10 +97,11 @@ For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two val
 | `app/api/chat/route.ts` | Request validation, rate limits, bounded input, AI prompt and fallback                   |
 | `app/page.tsx`          | Main page navigation and overview                                                        |
 | `hooks/use-aircare.ts`  | Cancellable requests, fresh data, preferences and checklist state                        |
-| `components/`           | Focused forecast, plan, comparison, guide, preferences and assistant components          |
+| `components/`           | Focused forecast, plan, guide, preferences, assistant and decorative 3D city components  |
 | `app/globals.css`       | Responsive design and motion preferences                                                 |
 | `tests/air.test.ts`     | Decision, boundary, missing-data and safety tests                                        |
 | `scripts/api-smoke.mjs` | HTTP contract and rejection checks against a running server                              |
+| `scripts/ai-smoke.mjs`  | Fresh live data and real Gemini generation verification                                  |
 | `docs/DEMO.md`          | Short demonstration script                                                               |
 | `docs/SUBMISSION.md`    | Submission field drafts and final checklist                                              |
 
@@ -113,6 +115,8 @@ npm run typecheck
 npm run build
 # With the dev server running:
 node scripts/api-smoke.mjs http://127.0.0.1:5173
+# With Gemini configured (makes a provider request):
+node scripts/ai-smoke.mjs https://aircare-mayank.dearazalea.chatgpt.site
 ```
 
 The HTTP smoke check follows the official data redirect and requires a fresh live reading; provider outages intentionally fail that check.
@@ -130,7 +134,7 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 - For the server chat API, an 8-requests/minute per-IP limiter and bounded 1,000-entry map provide best-effort per-isolate abuse control. **This is not a distributed quota.** Set provider spending limits; use a durable gateway limit before a large public rollout.
 - The browser caches up to eight cities for 15 minutes, rejects stale readings, and respects provider retry delays. The optional AI uses a validated snapshot of the displayed estimate and a timed server-side Gemini call; it does not repeat the provider request from a shared hosting IP. No automatic retry loop runs.
 - No secrets, dependency directories, generated builds, or demo videos belong in the submission repository.
-- Sample scenarios are not medical facts. General environmental guidance cannot diagnose symptoms or determine individual safety. Prompt instructions reduce, but do not eliminate, AI errors.
+- General environmental guidance cannot diagnose symptoms or determine individual safety. Prompt instructions reduce, but do not eliminate, AI errors.
 
 ## Assumptions and limitations
 
@@ -153,4 +157,4 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 - [EPA idle-free schools toolkit](https://www.epa.gov/schools/idle-free-schools-toolkit-healthy-school-environment): community anti-idling actions.
 - [Gemini generateContent reference](https://ai.google.dev/api/generate-content): optional runtime AI integration.
 
-Data attribution: Open-Meteo and CAMS. Original UI illustration is authored SVG; no downloaded stock imagery or video is bundled.
+Data attribution: Open-Meteo and CAMS. Original UI illustrations use authored SVG and CSS 3D; no downloaded stock imagery or video is bundled.

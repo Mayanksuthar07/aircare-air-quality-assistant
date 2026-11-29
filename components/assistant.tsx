@@ -124,12 +124,31 @@ export function Assistant({
           ? "Gemini AI enabled"
           : "Guided answers · rules-based"}
       </span>
+      {available ? (
+        <label className="ai-opt-in ai-opt-in--prominent">
+          <input
+            type="checkbox"
+            checked={useAI}
+            onChange={(e) => setUseAI(e.target.checked)}
+            disabled={asking}
+          />
+          <span>
+            <strong>Use Gemini AI</strong>
+            <small>
+              Sends your question and selected context to Google. Avoid personal
+              medical details.
+            </small>
+          </span>
+        </label>
+      ) : (
+        <p className="small-note">
+          Gemini is unavailable. Guided answers still work.
+        </p>
+      )}
       <div className="quick-questions">
         {[
           "Can I cycle today?",
           "How can I improve air at home?",
-          "When should I go outside?",
-          "How can my community help?",
           "How should my family handle winter smog?",
         ].map((text) => (
           <button
@@ -214,21 +233,6 @@ export function Assistant({
           sent to the app server only when you enable Gemini AI. AirCare does
           not save conversations.
         </p>
-        {available ? (
-          <label className="ai-opt-in">
-            <input
-              type="checkbox"
-              checked={useAI}
-              onChange={(e) => setUseAI(e.target.checked)}
-            />
-            Use Gemini AI, which sends your question and context to Google.
-            Avoid personal medical details.
-          </label>
-        ) : (
-          <p className="small-note">
-            Live AI is not configured. Your plan and guided answers still work.
-          </p>
-        )}
       </form>
     </div>
   );

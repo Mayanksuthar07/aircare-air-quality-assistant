@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./theme.css";
+import "./air-scene.css";
 
 export const metadata: Metadata = {
   title: "AirCare — Your family’s winter-smog assistant",
