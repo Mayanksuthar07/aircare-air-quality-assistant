@@ -5,7 +5,7 @@ Project name: **AirCare — your clean-air companion**
 
 ## Changes/updates field (under 1,024 characters)
 
-Built AirCare for families and communities navigating winter smog. Open-Meteo/CAMS estimates and forecasts guide plans tailored to household sensitivity, commute, budget, indoor sources and preferred hours. Three focused sections—Today, My plan and Air guide—keep family setup and the assistant easy to reach. Plans explain alternatives and expected effects, with winter routines, indoor-air tips, community drafts and downloadable checklists. A decorative CSS 3D city offers drag/rotate controls, light/dark themes and motion controls. The app identifies US EPA AQI and model-data limits. Validation includes 37 automated tests. Server-side Gemini, with explicit opt-in and a labeled guided fallback, was verified on the public deployment on 29 November 2026 using a fresh Delhi estimate.
+Built AirCare for families and communities navigating winter smog. Search across 37 Indian cities. Open-Meteo/CAMS estimates and forecasts guide plans tailored to household sensitivity, commute, budget, indoor sources and preferred hours. Three focused sections—Today, My plan and Air guide—keep family setup and the assistant easy to reach. Plans explain alternatives and expected effects, with winter routines, indoor-air tips, community drafts and downloadable checklists. An animated first-screen CSS 3D city offers drag/rotate controls, light/dark themes and motion controls. The app identifies US EPA AQI and model-data limits. Validation includes 40 automated tests. Server-side Gemini, with explicit opt-in and a labeled guided fallback, was verified on the public deployment on 29 November 2026 using a fresh Delhi estimate.
 
 ## GenAI services field
 

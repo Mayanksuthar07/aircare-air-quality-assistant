@@ -19,7 +19,7 @@ npm run dev
 
 Open the local URL printed by the server. No API key is required for current air-quality estimates, forecasts, personalized plans, or guided answers.
 
-For a quick evaluation: choose a city, then **Build my family’s plan → Family with children → Walking or cycling → Cooking fumes → School community**, followed by **Show my personalized plan**. On a high-pollution day, the plan moves active play indoors, suggests less-exposed travel, tackles cooking fumes, and prepares a school pickup note. Return to Today to rotate the decorative 3D city, or open the assistant, opt in to Gemini, and ask “How should my child travel to school today?”
+For a quick evaluation: choose a city, then **Make my family plan → Family with children → Walking or cycling → Cooking fumes → School community**, followed by **Show my personalized plan**. On a high-pollution day, the plan moves active play indoors, suggests less-exposed travel, tackles cooking fumes, and prepares a school pickup note. Return to Today to rotate the decorative 3D city, or open the assistant, opt in to Gemini, and ask “How should my child travel to school today?”
 
 **Live Gemini verified on 29 November 2026:** `scripts/ai-smoke.mjs` passed against the public deployment with a fresh Delhi estimate and returned `mode: "ai"`. The server is configured with `gemini-3.5-flash-lite`.
 
@@ -32,7 +32,7 @@ For a quick evaluation: choose a city, then **Build my family’s plan → Famil
 | Severe winter smog                                 | AQI-dependent activity guidance and a winter routine covering essential trips, heating and ventilation                               | Implemented                                                              |
 | Low-emission routines and sustainable alternatives | Travel/source-control alternatives with “Instead of”, “Try this” and expected effects                                                | Implemented                                                              |
 | Indoor air quality hacks                           | Budget-aware tips tailored to cooking fumes, dust, smoke or general indoor air                                                       | Implemented                                                              |
-| Location and lifestyle                             | Eight city choices, household, sensitivity, travel mode, budget, indoor priority, community and preferred hours                      | Implemented within the documented city coverage                          |
+| Location and lifestyle                             | 37 searchable Indian city choices, household, sensitivity, travel mode, budget, indoor priority, community and preferred hours       | Implemented within the documented city coverage                          |
 | Direct impact explained                            | Every action distinguishes exposure, indoor sources or emissions; no invented numerical savings                                      | Implemented                                                              |
 
 The public deployment, fresh model-data loading, and runtime Gemini generation were checked separately. See [validation](docs/VALIDATION.md) for scope and remaining interface checks.
@@ -44,11 +44,13 @@ The public deployment, fresh model-data loading, and runtime Gemini generation w
 ## Features
 
 - Three focused sections: Today, My plan, and Air guide; assistant and preferences open on demand.
+- Search cities, states and familiar aliases such as Bangalore and Gurgaon, with keyboard selection and no location permission.
+- Three immediate decision cards explain outdoor activity, indoor air and travel, with expandable effects.
 - Family setup with full controls for household, commute, budget, indoor sources, community and preferred hours.
 - Assistant entry on the homepage with a visible guided/AI connection status.
 - Household-specific plans, indoor-source preferences, and school/workplace/neighbourhood actions.
 - Explicit alternatives and copyable community notes with data provenance, without exposing household details or posting automatically.
-- Current US AQI, PM2.5 and PM10 model estimates for eight Indian cities.
+- Current US AQI, PM2.5 and PM10 model estimates for 37 Indian cities.
 - Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
 - Instant plans based on pollution category, household sensitivity, travel mode, and budget.
 - Four action areas: outdoor routine, indoor air, travel, and community; each visibly explains its expected effect, distinguishing exposure from emissions.
@@ -56,9 +58,9 @@ The public deployment, fresh model-data loading, and runtime Gemini generation w
 - Larger status text and explicit reading/fetch timestamps make data freshness clear.
 - Plan checkmarks, copy-to-clipboard, and a downloadable plain-text plan with source links.
 - Explicit upstream outage state and rejection of stale readings.
-- An interactive CSS 3D city with drag, rotate and reset controls. It is a decorative illustration, not a representation of measured pollution.
+- A prominent first-screen CSS 3D city with autonomous floating/turning, flowing light ribbons, and drag/rotate/reset controls. It is a decorative illustration, not a representation of measured pollution.
 - Short city/cloud entrances, tactile buttons, card hover effects and checklist completion feedback; all nonessential motion respects reduced-motion preferences.
-- Calm midnight/teal and daylight themes, with an accessible theme switch and pause/resume control for ambient effects. Appearance choices last for the current page visit.
+- Midnight cyan/lavender and daylight themes, with an accessible theme switch and pause/resume control for ambient effects. Appearance choices last for the current page visit.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
 - Responsive interface, semantic headings, labeled controls, keyboard focus, skip navigation, chart alternative, and reduced-motion support.
 
@@ -145,7 +147,7 @@ Tests cover fixed redirect destinations, urgent handling before provider access,
 - All supported cities use IST. The default is New Delhi; choosing a city does not request geolocation permission.
 - Preferences and checkmarks are held in memory and reset on reload. Guided chat stays on the page. Optional AI sends current context only, without conversation history. Each question is independent.
 - Open-Meteo's free service is used for this non-commercial challenge; review its terms before commercial deployment.
-- The MVP is in English and supports eight cities. Further localization and assistive-technology audits are future work.
+- The MVP is in English and supports 37 cities. Further localization and assistive-technology audits are future work.
 
 ## Sources
 

@@ -5,6 +5,9 @@ import {
   RefreshCw,
   MapPin,
   ShieldCheck,
+  Footprints,
+  House,
+  TrainFront,
   LayoutDashboard,
   ListChecks,
   BookOpen,
@@ -18,19 +21,14 @@ import {
 } from "lucide-react";
 import { CITIES, category, timeLabel } from "../lib/air";
 import { useAirCare } from "../hooks/use-aircare";
-import {
-  Brand,
-  CalmLandscape,
-  CitySelect,
-  Modal,
-  Preferences,
-} from "../components/aircare-ui";
+import { Brand, Modal, Preferences } from "../components/aircare-ui";
 import { Forecast } from "../components/forecast";
 import { DailyPlan } from "../components/daily-plan";
 import { Assistant } from "../components/assistant";
 import { AirScene } from "../components/air-scene";
 import { AirGuide } from "../components/air-guide";
 import { AssistantStart } from "../components/assistant-start";
+import { CityPicker } from "../components/city-picker";
 
 const TABS = [
   { id: "today", label: "Today", Icon: LayoutDashboard },
@@ -173,14 +171,7 @@ export default function Home() {
       </header>
       <main id="main">
         <div className="context-bar">
-          <div className="city-picker">
-            <MapPin size={18} />
-            <CitySelect
-              city={city}
-              onChange={(id) => void state.loadCity(id)}
-            />
-            <span className="country-label">INDIA</span>
-          </div>
+          <CityPicker city={city} onChange={(id) => void state.loadCity(id)} />
           <div className="context-actions">
             <button
               className="refresh-button"
@@ -228,32 +219,106 @@ export default function Home() {
         >
           {active === "today" && (
             <>
-              <section className="hero">
-                <CalmLandscape />
+              <section className="hero hero--immersive">
                 <div className="hero-copy">
-                  <span className="eyebrow">FOR FAMILIES & COMMUNITIES</span>
+                  <span className="eyebrow">
+                    YOUR CITY. YOUR FAMILY. YOUR NEXT STEP.
+                  </span>
                   <h1>
-                    Smoggy days.
+                    Know your air.
                     <br />
-                    <em>A plan for your family.</em>
+                    <em>Make a better day.</em>
                   </h1>
                   <p>
-                    Navigate winter smog with family routines, indoor air hacks,
-                    and lower-emission choices. See how each change helps.
+                    Simple choices for winter smog, a cleaner home, and a
+                    lower-emission routine.
                   </p>
+                  <section
+                    className={`air-now ${band?.tone ?? ""}`}
+                    aria-label="Current air quality"
+                    aria-busy={loading}
+                  >
+                    <div className="air-now__top">
+                      <span>
+                        <MapPin size={15} /> {CITIES[city].name}
+                      </span>
+                      <span className="data-tag">
+                        {air?.source === "demo"
+                          ? "SAMPLE"
+                          : air
+                            ? "CURRENT MODEL"
+                            : "CHECKING"}
+                      </span>
+                    </div>
+                    <div className="air-now__reading">
+                      <strong>
+                        {air?.aqi ?? "—"}
+                        <small>US AQI</small>
+                      </strong>
+                      <div>
+                        <span className="air-now__condition">
+                          {band?.name ??
+                            (loading
+                              ? "Checking your air…"
+                              : "Data unavailable")}
+                        </span>
+                        <p>
+                          {plan[0]?.title ?? "Choose a city to get started."}
+                        </p>
+                      </div>
+                    </div>
+                    <details className="air-now__details">
+                      <summary>
+                        {air
+                          ? `${timeLabel(air.time, true)} IST · Data & pollutants`
+                          : "About this estimate"}
+                      </summary>
+                      <p>
+                        City-level Open-Meteo / CAMS model estimate, not a
+                        street sensor. US EPA AQI differs from India’s CPCB
+                        scale.
+                      </p>
+                      {air?.source === "live" && (
+                        <p>
+                          Fetched {timeLabel(air.fetchedAt)} IST · cached up to
+                          15 minutes
+                        </p>
+                      )}
+                      {air?.source === "demo" && (
+                        <p>Fictional sample, not current conditions.</p>
+                      )}
+                      <dl>
+                        <div>
+                          <dt>PM₂.₅</dt>
+                          <dd>
+                            {air?.pm25 == null
+                              ? "Unavailable"
+                              : `${air.pm25.toFixed(1)} µg/m³`}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>PM₁₀</dt>
+                          <dd>
+                            {air?.pm10 == null
+                              ? "Unavailable"
+                              : `${air.pm10.toFixed(1)} µg/m³`}
+                          </dd>
+                        </div>
+                      </dl>
+                    </details>
+                  </section>
                   <div className="hero-actions">
                     <button
                       className="button primary large"
                       onClick={() => setPreferences(true)}
                     >
-                      <ListChecks size={18} />
-                      Build my family’s plan
+                      <ListChecks size={18} /> Make my family plan
                     </button>
                     <button
                       className="button subtle"
-                      onClick={() => navigate("plan", true)}
+                      onClick={() => openAssistant()}
                     >
-                      See today’s actions
+                      <Sparkles size={17} /> Ask Gemini
                     </button>
                   </div>
                   <div className="hero-trust">
@@ -261,86 +326,72 @@ export default function Home() {
                     <span>No sign-up. No location tracking.</span>
                   </div>
                 </div>
-                <div
-                  className={`reading-card ${band?.tone ?? ""}`}
-                  aria-label="Current air quality"
-                  aria-busy={loading}
-                >
-                  <div className="reading-top">
-                    <span>
-                      <MapPin size={14} />
-                      {CITIES[city].name}
+                <AirScene motion={motion} />
+              </section>
+              <section
+                className="decision-section"
+                aria-labelledby="decision-title"
+              >
+                <div className="section-heading">
+                  <div>
+                    <span className="eyebrow">
+                      LESS GUESSWORK. ONE STEP AT A TIME.
                     </span>
-                    <span className="data-tag">
-                      {air?.source === "demo"
-                        ? "SAMPLE"
-                        : air
-                          ? "LIVE MODEL"
-                          : "CHECKING"}
-                    </span>
+                    <h2 id="decision-title">What should I do now?</h2>
                   </div>
-                  <div className="aqi-circle">
-                    <span>US AQI</span>
-                    <strong>{air?.aqi ?? "—"}</strong>
-                    <span>
-                      {loading ? "Checking your air" : "Air Quality Index"}
-                    </span>
-                  </div>
-                  <div className="condition">
-                    <span />
-                    {band?.name ??
-                      (loading ? "One moment…" : "Data unavailable")}
-                  </div>
-                  <p className="reading-advice">
-                    {plan[0]?.title ??
-                      "Check live data or try a sample scenario."}
-                  </p>
-                  <div className="reading-time">
-                    {air ? `Valid ${timeLabel(air.time, true)} IST` : ""}
-                    {air?.source === "live" && " · Open-Meteo / CAMS"}
-                    {air?.source === "demo" && " · Fictional example"}
-                  </div>
-                  {air?.source === "live" && (
-                    <p className="freshness-note">
-                      Fetched {timeLabel(air.fetchedAt)} IST · cached up to 15
-                      min
-                    </p>
-                  )}
-                  <details className="reading-details">
-                    <summary>Pollutants & data details</summary>
-                    <div>
-                      <span>
-                        PM₂.₅{" "}
-                        <strong>
-                          {air?.pm25 == null
-                            ? "Unavailable"
-                            : `${air.pm25.toFixed(1)} µg/m³`}
-                        </strong>
-                      </span>
-                      <span>
-                        PM₁₀{" "}
-                        <strong>
-                          {air?.pm10 == null
-                            ? "Unavailable"
-                            : `${air.pm10.toFixed(1)} µg/m³`}
-                        </strong>
-                      </span>
-                    </div>
-                    <p>
-                      City-level estimates, not street sensors. US EPA AQI is
-                      different from India’s CPCB AQI.
-                    </p>
-                  </details>
+                  <button
+                    className="text-button"
+                    onClick={() => navigate("plan", true)}
+                  >
+                    My full plan
+                  </button>
+                </div>
+                <div className="decision-strip">
+                  {[
+                    {
+                      title: "Going outside",
+                      Icon: Footprints,
+                      action: plan[0],
+                    },
+                    { title: "At home", Icon: House, action: plan[1] },
+                    {
+                      title: "Getting around",
+                      Icon: TrainFront,
+                      action: plan[2],
+                    },
+                  ].map(({ title, Icon, action }) => (
+                    <article className="decision-card" key={title}>
+                      <div className="decision-card__label">
+                        <span className="decision-icon">
+                          <Icon size={21} />
+                        </span>
+                        <span>{title}</span>
+                      </div>
+                      <h3>
+                        {action?.title ??
+                          (loading
+                            ? "Checking your air…"
+                            : "Refresh your air data")}
+                      </h3>
+                      <p>
+                        {action?.detail ??
+                          "Your next step will appear when current data is available."}
+                      </p>
+                      {action && (
+                        <details>
+                          <summary>Why this helps</summary>
+                          <p>{action.impact}</p>
+                        </details>
+                      )}
+                    </article>
+                  ))}
                 </div>
               </section>
-              <div className="assistant-scene-grid">
-                <AssistantStart
-                  air={air}
-                  profile={profile}
-                  onAsk={openAssistant}
-                />
-                <AirScene motion={motion} />
-              </div>
+              <AssistantStart
+                air={air}
+                profile={profile}
+                onAsk={openAssistant}
+              />
               <Forecast hours={hours} best={best} loading={loading} />
             </>
           )}

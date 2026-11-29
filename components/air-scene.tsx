@@ -7,7 +7,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { MoveUpRight, RotateCcw, RotateCw, Wind } from "lucide-react";
+import { RotateCcw, RotateCw, Wind } from "lucide-react";
 
 const BUILDINGS = [
   { x: 34, y: 32, w: 38, d: 32, h: 70, tone: "mint" },
@@ -92,7 +92,7 @@ export function AirScene({ motion }: { motion: boolean }) {
     >
       <div className="air-scene__heading">
         <span className="air-scene__eyebrow">
-          <Wind size={15} aria-hidden="true" /> A breath of perspective
+          <Wind size={15} aria-hidden="true" /> Interactive city · illustration
         </span>
         <span className="air-scene__badge">3D</span>
       </div>
@@ -122,9 +122,23 @@ export function AirScene({ motion }: { motion: boolean }) {
         aria-label="Decorative three-dimensional city. Drag to turn, or use the rotation buttons below."
       >
         <div className="air-scene__aura" aria-hidden="true" />
-        <span className="air-scene__coordinate" aria-hidden="true">
-          AIR / IN MOTION
-        </span>
+        <div className="air-scene__atmosphere" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, index) => (
+            <i
+              key={index}
+              style={
+                {
+                  "--star-x": `${8 + ((index * 31) % 84)}%`,
+                  "--star-y": `${15 + ((index * 23) % 69)}%`,
+                  "--star-delay": `${index * -0.65}s`,
+                } as CSSProperties
+              }
+            />
+          ))}
+          <span className="air-scene__streak air-scene__streak--one" />
+          <span className="air-scene__streak air-scene__streak--two" />
+          <span className="air-scene__streak air-scene__streak--three" />
+        </div>
         <div className="air-scene__position" aria-hidden="true">
           <div className="air-scene__camera">
             <div className="air-scene__float">
@@ -172,14 +186,11 @@ export function AirScene({ motion }: { motion: boolean }) {
             </div>
           </div>
         </div>
-        <span className="air-scene__drag-hint">
-          <MoveUpRight size={13} aria-hidden="true" /> Drag to explore
-        </span>
       </div>
       <div className="air-scene__footer">
         <div className="air-scene__caption">
           <h2 id="air-scene-title">A city in motion.</h2>
-          <p>Interactive city · illustration</p>
+          <p>Drag to explore</p>
         </div>
         <div
           className="air-scene__controls"

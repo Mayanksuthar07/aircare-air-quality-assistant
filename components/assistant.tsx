@@ -19,7 +19,7 @@ export function Assistant({
   sample: number;
   initialQuestion?: string;
 }) {
-  const [available, setAvailable] = useState(false);
+  const [available, setAvailable] = useState<boolean | null>(null);
   const [useAI, setUseAI] = useState(false);
   const [question, setQuestion] = useState(initialQuestion);
   const [messages, setMessages] = useState<
@@ -120,9 +120,11 @@ export function Assistant({
         </div>
       </div>
       <span className="mode-label">
-        {available && useAI
-          ? "Gemini AI enabled"
-          : "Guided answers · rules-based"}
+        {available === null
+          ? "Checking Gemini connection…"
+          : available && useAI
+            ? "Gemini AI enabled"
+            : "Guided answers · rules-based"}
       </span>
       {available ? (
         <label className="ai-opt-in ai-opt-in--prominent">
@@ -142,7 +144,9 @@ export function Assistant({
         </label>
       ) : (
         <p className="small-note">
-          Gemini is unavailable. Guided answers still work.
+          {available === null
+            ? "Connecting to Gemini…"
+            : "Gemini is unavailable. Guided answers still work."}
         </p>
       )}
       <div className="quick-questions">

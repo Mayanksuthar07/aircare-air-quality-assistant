@@ -4,7 +4,7 @@ This records implementation checks, not an official competition score or a compr
 
 ## Automated checks
 
-- 37 decision and validation tests: AQI boundaries, household sensitivity, budgets, severe-air travel, future/stale readings, sanitized AI context, winter routines, intent routing, indoor priorities, community drafts and expected effects.
+- 40 decision and validation tests: AQI boundaries, household sensitivity, budgets, severe-air travel, future/stale readings, sanitized AI context, winter routines, intent routing, indoor priorities, community drafts and expected effects.
 - TypeScript validation and production compilation.
 - HTTP smoke check: public page, allowlisted provider redirect, fresh live AQI, guided answers, malformed inputs, cross-origin rejection, body limits, urgent guidance before data access, stale AI context rejection and request rate limiting.
 - GitHub Actions runs the unit tests, TypeScript check and build on main.
@@ -50,3 +50,11 @@ node scripts/ai-smoke.mjs https://aircare-mayank.dearazalea.chatgpt.site
 ```
 
 This check requires a real `mode: "ai"` response with fresh live data. It makes a provider request and may consume its quota.
+
+## Expanded locations and first-screen redesign
+
+- Expanded the fixed allowlist from 8 to 37 Indian cities. New city coordinates were checked with the official Open-Meteo geocoding API; requests still use the fixed air-quality provider endpoint.
+- Three added tests cover canonical city IDs, unique names and coordinate bounds, provider URL confinement for every city, and validated new-city AI context. Total: 40 passing tests.
+- Browser checked city/state/NCR search, Trivandrum alias, empty search state, single-result Enter selection, and fresh Noida and Thiruvananthapuram readings.
+- At 1280px and 390px, the redesigned first screen displays the 3D city beside or below the air reading. No horizontal overflow was observed, including the longest city name.
+- Light/dark appearance, active/paused animation state, action-card explanations and error-free browser console were checked locally. The city remains explicitly decorative and independent of AQI.

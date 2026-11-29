@@ -1,70 +1,77 @@
 /* The city is a decorative CSS 3D illustration, independent of AQI data. */
 .air-scene {
-  --city-ground: #173c4b;
-  --city-edge: #102b39;
-  --city-road: #0d2836;
-  --city-line: #528a91;
-  --city-mint: #378f91;
-  --city-mint-side: #286d77;
-  --city-mint-roof: #93d7ca;
-  --city-blue: #3f6b8b;
-  --city-blue-side: #2b4f71;
-  --city-blue-roof: #95b7d7;
-  --city-window: #c9e6c9;
-  --city-flow: #8bf6df;
+  --city-ground: #172a4a;
+  --city-edge: #101d38;
+  --city-road: #0c172e;
+  --city-line: #5c83b5;
+  --city-mint: #358fb0;
+  --city-mint-side: #24657f;
+  --city-mint-roof: #8de4ef;
+  --city-blue: #7268aa;
+  --city-blue-side: #4c437f;
+  --city-blue-roof: #c2b5ff;
+  --city-window: #c7edff;
+  --city-flow: #6de5f6;
+  --city-flow-secondary: #b4a2ff;
   position: relative;
   min-width: 0;
   width: 100%;
+  height: 420px;
   scroll-margin-top: 100px;
   overflow: hidden;
-  border: 1px solid var(--line-bright, #3c6570);
-  border-radius: 22px;
+  border: 1px solid #708cca25;
+  border-radius: 26px;
   background: radial-gradient(
-    ellipse at 50% 40%,
-    #194650 0%,
-    #102c38 43%,
-    #10232f 80%
+    ellipse at 50% 48%,
+    #182746 0%,
+    #0e182f 47%,
+    #070c18 90%
   );
   box-shadow:
     inset 0 1px 0 #d8ffff0a,
     0 20px 55px #000b161a;
 }
 .site-shell[data-theme="day"] .air-scene {
-  --city-ground: #b0d5d6;
-  --city-edge: #7ba6b2;
-  --city-road: #87b6c1;
-  --city-line: #d7edf1;
-  --city-mint: #5aaba3;
-  --city-mint-side: #3b8989;
-  --city-mint-roof: #c5ede2;
-  --city-blue: #6b9ebf;
-  --city-blue-side: #457c9b;
-  --city-blue-roof: #d0e7f5;
-  --city-window: #e8f7d7;
-  --city-flow: #147e80;
+  --city-ground: #b5cde4;
+  --city-edge: #7b9bbf;
+  --city-road: #87a8cd;
+  --city-line: #d7e6f5;
+  --city-mint: #4a9fba;
+  --city-mint-side: #36738e;
+  --city-mint-roof: #b5eaf5;
+  --city-blue: #9290c5;
+  --city-blue-side: #6966a1;
+  --city-blue-roof: #dcd4ff;
+  --city-window: #f0f7ff;
+  --city-flow: #1684b1;
+  --city-flow-secondary: #7e60ca;
   background: radial-gradient(
     ellipse at 50% 40%,
-    #ddf4ef 0%,
-    #e5f1f6 50%,
-    #f5fbfd 90%
+    #deecff 0%,
+    #edf3ff 50%,
+    #ffffff 90%
   );
 }
 .air-scene__heading {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px 0;
+  padding: 18px 20px 0;
+  pointer-events: none;
 }
 .air-scene__eyebrow {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.035em;
-  color: var(--accent, #8ce2d2);
+  color: var(--city-flow);
 }
 .air-scene__badge {
   padding: 5px 8px;
@@ -78,7 +85,7 @@
 }
 .air-scene__window {
   position: relative;
-  height: 240px;
+  height: 100%;
   perspective: 1050px;
   perspective-origin: 50% 40%;
   cursor: grab;
@@ -92,34 +99,94 @@
 }
 .air-scene__aura {
   position: absolute;
-  width: 330px;
-  height: 240px;
-  top: 55px;
+  width: 430px;
+  height: 340px;
+  top: 30px;
   left: 50%;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse, #65d3c51a, transparent 70%);
-  animation: city-aura 5s ease-in-out infinite alternate;
+  background:
+    radial-gradient(ellipse at 35% 50%, #6de5f62c, transparent 60%),
+    radial-gradient(ellipse at 70% 60%, #a08aff2a, transparent 60%);
+  animation: city-aura 4s ease-in-out infinite alternate;
 }
-.air-scene__coordinate {
+.air-scene__atmosphere {
   position: absolute;
-  top: 18px;
-  left: 24px;
-  color: var(--quiet, #9ab4be);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.air-scene__atmosphere i {
+  position: absolute;
+  left: var(--star-x);
+  top: var(--star-y);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--city-flow-secondary);
+  box-shadow: 0 0 10px var(--city-flow-secondary);
+  animation: city-star 5s ease-in-out infinite alternate;
+  animation-delay: var(--star-delay);
+}
+.air-scene__streak {
+  position: absolute;
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--city-flow),
+    transparent
+  );
+  opacity: 0.5;
+  animation: city-streak 7s linear infinite;
+}
+.air-scene__streak--one {
+  left: -100px;
+  top: 28%;
+}
+.air-scene__streak--two {
+  left: -100px;
+  top: 75%;
+  animation-delay: -3s;
+  animation-duration: 9s;
+}
+.air-scene__streak--three {
+  left: -100px;
+  top: 46%;
+  animation-delay: -5s;
+  animation-duration: 11s;
+}
+.site-shell[data-theme="day"] .air-scene__atmosphere {
   opacity: 0.65;
-  font:
-    9px/1.4 ui-monospace,
-    monospace;
-  letter-spacing: 0.18em;
+}
+@keyframes city-star {
+  from {
+    opacity: 0.2;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateY(-12px);
+  }
+}
+@keyframes city-streak {
+  from {
+    transform: translateX(0) rotate(-15deg);
+  }
+  to {
+    transform: translateX(650px) rotate(-15deg);
+  }
 }
 .air-scene__position {
   position: absolute;
-  top: 58%;
+  top: 61%;
   left: 50%;
   width: 260px;
   height: 210px;
   margin: -105px 0 0 -130px;
   transform-style: preserve-3d;
+  scale: 1.2;
 }
 .air-scene__camera {
   width: 100%;
@@ -136,7 +203,10 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: city-float 6s ease-in-out infinite alternate;
+  animation: city-float 7s ease-in-out infinite alternate;
+}
+.air-scene__window[data-dragging="true"] .air-scene__float {
+  animation-play-state: paused;
 }
 .air-scene__ground {
   position: absolute;
@@ -146,8 +216,9 @@
   border: 1px solid var(--city-line);
   border-radius: 9px;
   box-shadow:
-    0 0 0 7px #72c2bb13,
-    0 0 0 19px #72c2bb09;
+    0 0 0 7px #6de5f619,
+    0 0 0 19px #b4a2ff0d,
+    0 0 32px #6de5f61a;
 }
 .air-scene__ground::before,
 .air-scene__ground::after {
@@ -306,13 +377,13 @@
 }
 .air-scene__orbit {
   position: absolute;
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   border-top-color: var(--city-flow);
   border-right-color: color-mix(in srgb, var(--city-flow) 60%, transparent);
   border-radius: 50%;
   transform-style: preserve-3d;
   pointer-events: none;
-  animation: city-orbit 12s linear infinite;
+  animation: city-orbit 7s linear infinite;
 }
 .air-scene__orbit--one {
   --orbit-z: 42px;
@@ -321,7 +392,7 @@
   height: 290px;
   left: -50px;
   top: -40px;
-  box-shadow: 0 -3px 8px #6cead41a;
+  box-shadow: 0 -4px 14px #6de5f635;
 }
 .air-scene__orbit--two {
   --orbit-z: 100px;
@@ -330,8 +401,9 @@
   height: 250px;
   left: -34px;
   top: -20px;
-  opacity: 0.7;
-  animation-duration: 17s;
+  --city-flow: var(--city-flow-secondary);
+  opacity: 0.9;
+  animation-duration: 9s;
   animation-direction: reverse;
 }
 .air-scene__orbit--three {
@@ -341,15 +413,15 @@
   height: 320px;
   left: -75px;
   top: -55px;
-  border-width: 1px;
-  opacity: 0.4;
-  animation-duration: 22s;
+  border-width: 2px;
+  opacity: 0.6;
+  animation-duration: 11s;
 }
 .air-scene__orbit i {
   position: absolute;
   display: block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   top: 12%;
   left: 12%;
   background: var(--city-flow);
@@ -370,31 +442,21 @@
   width: 4px;
   height: 4px;
 }
-.air-scene__drag-hint {
-  position: absolute;
-  right: 24px;
-  bottom: 13px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted, #a9c0c8);
-  font-size: 10px;
-  opacity: 0.8;
-}
 .air-scene__footer {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 18px 24px 22px;
-  border-top: 1px solid
-    color-mix(in srgb, var(--line, #28434e) 65%, transparent);
-  background: color-mix(in srgb, var(--surface, #10232f) 35%, transparent);
+  padding: 12px 20px 16px;
+  pointer-events: none;
 }
 .site-shell .air-scene__caption h2 {
-  margin: 0 0 5px;
-  font-size: 18px;
+  margin: 0 0 3px;
+  font-size: 12px;
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -410,15 +472,16 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  pointer-events: auto;
 }
 .air-scene__controls button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 9px 11px;
-  color: var(--accent, #8ce2d2);
+  min-height: 34px;
+  padding: 8px 10px;
+  color: var(--city-flow);
   border: 1px solid var(--line-bright, #3c6570);
   border-radius: 9px;
   background: var(--surface, #10232f);
@@ -436,8 +499,8 @@
   border-color: var(--accent, #8ce2d2);
 }
 .air-scene__controls .air-scene__reset {
-  width: 40px;
-  padding: 9px;
+  width: 34px;
+  padding: 8px;
 }
 @keyframes city-orbit {
   from {
@@ -450,10 +513,10 @@
 }
 @keyframes city-float {
   from {
-    transform: translateZ(-3px) rotateZ(-3deg);
+    transform: translateZ(-6px) rotateZ(-14deg);
   }
   to {
-    transform: translateZ(12px) rotateZ(4deg);
+    transform: translateZ(20px) rotateZ(14deg);
   }
 }
 @keyframes city-aura {
@@ -480,39 +543,42 @@
   }
 }
 @media (max-width: 600px) {
+  .air-scene {
+    height: 260px;
+    border-radius: 20px;
+  }
   .air-scene__window {
-    height: 245px;
+    height: 100%;
   }
   .air-scene__position {
-    scale: 0.86;
+    scale: 0.8;
+    top: 64%;
   }
   .air-scene__heading {
-    padding: 18px 18px 0;
+    padding: 13px 14px 0;
   }
   .air-scene__footer {
-    padding: 16px 18px 18px;
+    padding: 8px 14px 11px;
     gap: 8px;
   }
   .site-shell .air-scene__caption h2 {
-    font-size: 16px;
+    font-size: 11px;
   }
   .air-scene__controls button {
-    padding: 9px;
+    padding: 8px;
     font-size: 10px;
   }
-  .air-scene__coordinate {
-    left: 18px;
+  .air-scene__aura {
+    top: -30px;
+    width: 330px;
+    height: 300px;
   }
-  .air-scene__drag-hint {
-    right: 18px;
+  .air-scene__caption p {
+    display: none;
   }
 }
 @media (max-width: 370px) {
-  .air-scene__footer {
-    flex-wrap: wrap;
-    gap: 13px;
-  }
   .air-scene__position {
-    scale: 0.76;
+    scale: 0.73;
   }
 }

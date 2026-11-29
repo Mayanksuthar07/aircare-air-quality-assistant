@@ -1,0 +1,152 @@
+.site-shell .city-picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  min-width: 200px;
+  max-width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--line-bright);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+.city-picker-trigger > span,
+.city-picker-list button > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.city-picker-trigger > svg:first-child {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.city-picker-trigger > svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.city-picker-trigger strong,
+.city-picker-list strong {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.city-picker-trigger small,
+.city-picker-list small {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.modal .city-picker {
+  display: block;
+  min-width: 0;
+}
+.site-shell .city-picker-intro {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.city-picker-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.city-picker-search {
+  position: relative;
+}
+.city-picker-search > svg {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.site-shell .city-picker-search input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px 12px 42px;
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface-input);
+  font: inherit;
+  font-size: 16px;
+}
+.site-shell .city-picker-count {
+  margin: 13px 0 9px;
+  font-size: 14px;
+}
+.city-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: min(46dvh, 410px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.city-picker-list li + li {
+  margin-top: 5px;
+}
+.site-shell .city-picker-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.site-shell .city-picker-list button:hover {
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
+.site-shell .city-picker-list button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--line-bright);
+}
+.city-picker-list button > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.site-shell .city-picker-note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.city-picker-empty {
+  padding: 26px 10px;
+  text-align: center;
+}
+.site-shell .city-picker-empty p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.site-shell .city-picker-empty button {
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface-soft);
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .site-shell .city-picker-trigger {
+    min-width: 0;
+    flex: 1;
+  }
+  .city-picker-list {
+    max-height: 42dvh;
+  }
+}
