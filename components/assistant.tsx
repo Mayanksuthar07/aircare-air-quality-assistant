@@ -12,14 +12,16 @@ export function Assistant({
   air,
   profile,
   sample,
+  initialQuestion = "",
 }: {
   air: AirData | null;
   profile: Profile;
   sample: number;
+  initialQuestion?: string;
 }) {
   const [available, setAvailable] = useState(false);
   const [useAI, setUseAI] = useState(false);
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(initialQuestion);
   const [messages, setMessages] = useState<
     { question: string; answer: string; mode: string }[]
   >([]);

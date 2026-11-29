@@ -3,7 +3,15 @@ const base = process.argv[2] ?? "http://127.0.0.1:5173";
 const payload = {
   question: "Can I cycle today?",
   city: "delhi",
-  profile: { sensitive: true, budget: "free", commute: "active", time: "any" },
+  profile: {
+    sensitive: true,
+    budget: "free",
+    commute: "active",
+    time: "any",
+    household: "children",
+    indoor: "cooking",
+    community: "school",
+  },
   source: "demo",
   demoAQI: 340,
   useAI: false,
@@ -79,9 +87,16 @@ const reading = {
   pm10: live.pm10,
   hours: [],
 };
-const contextual = await send({ ...payload, source: "live", reading });
+const contextual = await send({
+  ...payload,
+  source: "live",
+  reading,
+  question: "Help my school community",
+});
 assert.equal(contextual.status, 200);
-assert.equal((await contextual.json()).mode, "guided");
+const contextualAnswer = await contextual.json();
+assert.equal(contextualAnswer.mode, "guided");
+assert.match(contextualAnswer.answer, /school pickup/);
 const stale = await send({
   ...payload,
   source: "live",

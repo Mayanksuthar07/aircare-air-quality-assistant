@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type KeyboardEvent } from "react";
 import {
-  Sun,
+  Users,
   Sparkles,
   RefreshCw,
   MapPin,
@@ -16,13 +16,18 @@ import {
   FlaskConical,
   CircleHelp,
 } from "lucide-react";
-import { CITIES, DEFAULT_PROFILE, category, timeLabel } from "../lib/air";
+import {
+  CITIES,
+  HOUSEHOLDS,
+  DEFAULT_PROFILE,
+  category,
+  timeLabel,
+} from "../lib/air";
 import { useAirCare } from "../hooks/use-aircare";
 import {
   Brand,
   CalmLandscape,
   CitySelect,
-  CustomizeButton,
   Modal,
   Preferences,
 } from "../components/aircare-ui";
@@ -31,6 +36,7 @@ import { DailyPlan } from "../components/daily-plan";
 import { Assistant } from "../components/assistant";
 import { Explore } from "../components/explore";
 import { AirGuide } from "../components/air-guide";
+import { AssistantStart } from "../components/assistant-start";
 
 const TABS = [
   { id: "today", label: "Today", Icon: LayoutDashboard },
@@ -57,6 +63,13 @@ export default function Home() {
   const [active, setActive] = useState<Tab>("today");
   const [preferences, setPreferences] = useState(false);
   const [assistant, setAssistant] = useState(false);
+  const [assistantQuestion, setAssistantQuestion] = useState("");
+  const [assistantSession, setAssistantSession] = useState(0);
+  function openAssistant(question = "") {
+    setAssistantQuestion(question);
+    setAssistantSession((value) => value + 1);
+    setAssistant(true);
+  }
   const panel = useRef<HTMLDivElement>(null);
   const band = air ? category(air.aqi) : null;
   function navigate(id: Tab, focusPanel = false) {
@@ -117,7 +130,7 @@ export default function Home() {
           </nav>
           <button
             className="button primary header-ask"
-            onClick={() => setAssistant(true)}
+            onClick={() => openAssistant()}
           >
             <Sparkles size={17} />
             <span>Ask AirCare</span>
@@ -184,29 +197,30 @@ export default function Home() {
               <section className="hero">
                 <CalmLandscape />
                 <div className="hero-copy">
-                  <span className="eyebrow">
-                    <span />
-                    YOUR EVERYDAY AIR COMPANION
-                  </span>
+                  <span className="eyebrow">FOR FAMILIES & COMMUNITIES</span>
                   <h1>
-                    A little care.
+                    Smoggy days.
                     <br />
-                    <em>A better breath.</em>
+                    <em>A plan for your family.</em>
                   </h1>
                   <p>
-                    Your city’s air, explained simply.
-                    <br />
-                    Small steps for a healthier everyday routine.
+                    Navigate winter smog with family routines, indoor air hacks,
+                    and lower-emission choices. See how each change helps.
                   </p>
                   <div className="hero-actions">
                     <button
                       className="button primary large"
-                      onClick={() => navigate("plan", true)}
+                      onClick={() => setPreferences(true)}
                     >
                       <ListChecks size={18} />
-                      See my daily plan
+                      Build my family’s plan
                     </button>
-                    <CustomizeButton onClick={() => setPreferences(true)} />
+                    <button
+                      className="button subtle"
+                      onClick={() => navigate("plan", true)}
+                    >
+                      See today’s actions
+                    </button>
                   </div>
                   <div className="hero-trust">
                     <ShieldCheck size={15} />
@@ -285,13 +299,19 @@ export default function Home() {
                   </details>
                 </div>
               </section>
+              <AssistantStart
+                air={air}
+                profile={profile}
+                onAsk={openAssistant}
+              />
               <section className="today-actions" aria-labelledby="today-title">
                 <div className="section-heading">
                   <div>
                     <span className="eyebrow">
-                      LESS GUESSWORK. MORE CLARITY.
+                      {HOUSEHOLDS[profile.household].toUpperCase()} ·{" "}
+                      {CITIES[city].name.toUpperCase()}
                     </span>
-                    <h2 id="today-title">What does this mean for my day?</h2>
+                    <h2 id="today-title">What can we change today?</h2>
                   </div>
                   <button
                     className="text-button"
@@ -308,57 +328,49 @@ export default function Home() {
                     <span className="feature-icon activity">
                       <Footprints size={23} />
                     </span>
-                    <span className="quick-label">OUTSIDE TODAY</span>
+                    <span className="quick-label">YOUR DAILY ROUTINE</span>
                     <h3>{plan[0]?.title ?? "Check your city’s air"}</h3>
                     <p>
                       {plan.length
                         ? "A routine that responds to the air."
                         : "We’ll help you decide your next step."}
                     </p>
-                    <span className="quick-link">View my recommendation</span>
+                    <span className="quick-link">
+                      See the choice & its impact
+                    </span>
                   </button>
                   <button
                     className="quick-card"
-                    onClick={() => navigate("guide", true)}
+                    onClick={() => navigate("plan", true)}
                   >
                     <span className="feature-icon home">
                       <House size={23} />
                     </span>
-                    <span className="quick-label">A LITTLE CARE AT HOME</span>
+                    <span className="quick-label">INDOOR AIR HACKS</span>
                     <h3>
                       {band && band.level >= 2
                         ? "Start with a cleaner-air room"
                         : "Build a better indoor routine"}
                     </h3>
-                    <p>No-cost habits and practical filtration tips.</p>
-                    <span className="quick-link">Explore indoor tips</span>
+                    <p>
+                      Changes for your budget, cooking, cleaning, and smoke.
+                    </p>
+                    <span className="quick-link">See my indoor plan</span>
                   </button>
                   <button
                     className="quick-card"
-                    onClick={() =>
-                      document
-                        .getElementById("forecast-title")
-                        ?.scrollIntoView({
-                          block: "start",
-                          behavior: "instant",
-                        })
-                    }
+                    onClick={() => navigate("plan", true)}
                   >
                     <span className="feature-icon timing">
-                      <Sun size={23} />
+                      <Users size={23} />
                     </span>
-                    <span className="quick-label">A BETTER MOMENT</span>
-                    <h3>
-                      {best
-                        ? timeLabel(best.time, true)
-                        : "Check the hours ahead"}
-                    </h3>
+                    <span className="quick-label">YOUR COMMUNITY</span>
+                    <h3>{plan[3]?.title ?? "Make clean air a shared habit"}</h3>
                     <p>
-                      {best
-                        ? `Lowest forecast in your window: AQI ${best.aqi}. Lower doesn’t always mean safe.`
-                        : "Your forecast will appear when available."}
+                      A practical action and a draft for your school, workplace,
+                      or neighbourhood.
                     </p>
-                    <span className="quick-link">See the forecast</span>
+                    <span className="quick-link">Prepare a community note</span>
                   </button>
                 </div>
               </section>
@@ -379,9 +391,13 @@ export default function Home() {
                     Everyday
                   </button>
                   <button
-                    aria-pressed={profile.sensitive}
+                    aria-pressed={profile.household === "mixed"}
                     onClick={() =>
-                      state.updateProfile({ ...profile, sensitive: true })
+                      state.updateProfile({
+                        ...profile,
+                        household: "mixed",
+                        sensitive: true,
+                      })
                     }
                   >
                     Family care
@@ -403,24 +419,6 @@ export default function Home() {
                 </div>
               </section>
               <Forecast hours={hours} best={best} loading={loading} />
-              <section className="assistant-banner">
-                <span className="assistant-orbit">
-                  <Sparkles size={28} />
-                </span>
-                <div>
-                  <h2>A question about your air?</h2>
-                  <p>
-                    From your morning walk to your commute—let’s find a useful
-                    next step.
-                  </p>
-                </div>
-                <button
-                  className="button primary"
-                  onClick={() => setAssistant(true)}
-                >
-                  Ask AirCare
-                </button>
-              </section>
             </>
           )}
           {active === "plan" && (
@@ -437,6 +435,7 @@ export default function Home() {
           {active === "explore" && (
             <Explore
               city={city}
+              profile={profile}
               preview={state.preview}
               onToday={() => navigate("today", true)}
             />
@@ -461,12 +460,15 @@ export default function Home() {
       <Modal
         open={preferences}
         onClose={() => setPreferences(false)}
-        title="Make it your day"
+        title="Build your family’s plan"
       >
         <Preferences
           profile={profile}
           onChange={state.updateProfile}
-          onClose={() => setPreferences(false)}
+          onClose={() => {
+            setPreferences(false);
+            navigate("plan", true);
+          }}
         />
       </Modal>
       <Modal
@@ -476,10 +478,11 @@ export default function Home() {
         wide
       >
         <Assistant
-          key={contextVersion}
+          key={`${contextVersion}-${assistantSession}`}
           air={air}
           profile={profile}
           sample={sample}
+          initialQuestion={assistantQuestion}
         />
       </Modal>
     </div>

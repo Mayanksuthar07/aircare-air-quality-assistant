@@ -40,12 +40,32 @@ export type Profile = {
   budget: "free" | "moderate" | "flexible";
   commute: "transit" | "car" | "active" | "home";
   time: "any" | "morning" | "afternoon" | "evening";
+  household: "adults" | "children" | "older" | "mixed";
+  indoor: "general" | "smoke" | "cooking" | "dust";
+  community: "neighbourhood" | "school" | "workplace";
 };
+export const HOUSEHOLDS = {
+  adults: "Adults",
+  children: "Family with children",
+  older: "Older adults",
+  mixed: "Children and older adults",
+} as const;
+export const COMMUNITIES = {
+  neighbourhood: "Housing society / neighbourhood",
+  school: "School community",
+  workplace: "Workplace",
+} as const;
+export function needsExtraCare(profile: Profile) {
+  return profile.sensitive || profile.household !== "adults";
+}
 export const DEFAULT_PROFILE: Profile = {
   sensitive: false,
   budget: "free",
   commute: "transit",
   time: "any",
+  household: "adults",
+  indoor: "general",
+  community: "neighbourhood",
 };
 export type Hour = { time: number; aqi: number };
 export type AirData = {
@@ -65,6 +85,7 @@ export type Action = {
   detail: string;
   reason: string;
   impact: string;
+  instead?: string;
   kind: "activity" | "home" | "travel" | "community";
 };
 export const SOURCES = {
@@ -169,19 +190,25 @@ export function makePlan(
   now = Date.now() / 1000,
 ): Action[] {
   const level = category(air.aqi).level;
-  const avoid = level >= 4 || (profile.sensitive && level >= 3);
-  const reduce = level >= 3 || (profile.sensitive && level >= 2);
+  const extraCare = needsExtraCare(profile);
+  const avoid = level >= 4 || (extraCare && level >= 3);
+  const reduce = level >= 3 || (extraCare && level >= 2);
   const best = bestWindow(air.hours, profile, now);
   const outdoor = avoid
-    ? "Move your workout indoors"
+    ? profile.household === "children" || profile.household === "mixed"
+      ? "Move outdoor play indoors"
+      : "Move your workout indoors"
     : reduce
       ? "Keep outdoor activity short and light"
       : "Choose a quieter route for your day";
-  return [
+  const actions: Action[] = [
     {
       id: "activity",
       kind: "activity",
       title: outdoor,
+      instead: avoid
+        ? "Outdoor exercise or active play in polluted air"
+        : "Exercising beside busy traffic",
       tag: avoid ? "Priority" : "Your routine",
       detail: avoid
         ? "Postpone outdoor exercise. Choose gentle movement in a cleaner indoor space; minimize outdoor exertion."
@@ -201,6 +228,12 @@ export function makePlan(
         level >= 2
           ? "Create one cleaner-air room"
           : "Refresh your indoor routine",
+      instead:
+        profile.indoor === "cooking"
+          ? "Letting cooking fumes spread through the home"
+          : profile.indoor === "dust"
+            ? "Dry sweeping that stirs settled dust"
+            : "Adding indoor smoke with incense or candles",
       tag: profile.budget === "free" ? "No-cost steps" : "At home",
       detail:
         level >= 2
@@ -216,6 +249,16 @@ export function makePlan(
     {
       id: "travel",
       kind: "travel",
+      instead:
+        profile.commute === "home"
+          ? "Several separate errands or delivery trips"
+          : profile.commute === "car"
+            ? "Separate car trips and an idling engine"
+            : profile.commute === "active" && reduce
+              ? "A strenuous walk or cycle in polluted air"
+              : profile.commute === "active"
+                ? "A short solo car trip"
+                : "A separate car journey with a long roadside wait",
       title:
         profile.commute === "home"
           ? "Combine errands into one trip"
@@ -253,16 +296,55 @@ export function makePlan(
     {
       id: "community",
       kind: "community",
-      title: "Make clean air a shared habit",
-      tag: "Your neighbourhood",
+      title:
+        profile.community === "school"
+          ? "Make school pickup an idle-free zone"
+          : profile.community === "workplace"
+            ? "Coordinate a shared commute"
+            : "Make clean air a shared habit",
+      tag: COMMUNITIES[profile.community],
+      instead:
+        profile.community === "workplace"
+          ? "Everyone driving separately when sharing is practical"
+          : "Engines running while people wait nearby",
       detail:
-        "Suggest a no-idling pickup zone, avoid burning waste, and share official local air-quality advisories with your housing society or school.",
+        profile.community === "school"
+          ? "Ask the school to organize an engine-off pickup area and shorter outdoor waits. Coordinate shared rides where practical, and follow the school’s official activity guidance."
+          : profile.community === "workplace"
+            ? "Suggest opt-in carpools or shared transport and flexible arrival times where practical. Keep pickup points away from idling vehicles."
+            : "Suggest a no-idling pickup zone, avoid burning waste, and share official local air-quality advisories with your housing society.",
       reason:
         "Personal routines help most when the surrounding community also reduces pollution sources.",
       impact:
-        "A no-idling pickup area reduces exhaust released beside waiting families. Avoiding waste burning prevents smoke at its source; neither action guarantees an immediate citywide AQI change.",
+        profile.community === "workplace"
+          ? "A shared commute can replace separate vehicle journeys. Actual emissions depend on occupancy, fuel and distance; it does not guarantee an immediate citywide AQI change."
+          : "A no-idling pickup area reduces exhaust released beside waiting families. Avoiding waste burning prevents smoke at its source; neither action guarantees an immediate citywide AQI change.",
     },
   ];
+  return actions.map((action) => {
+    if (action.kind === "activity") {
+      action.reason += ` ${HOUSEHOLDS[profile.household]}${extraCare ? " receive extra-care guidance" : " selected"}.`;
+    }
+    if (action.kind === "home") {
+      if (profile.indoor === "cooking") {
+        action.detail +=
+          " For cooking fumes, use an extractor that vents outdoors when available, and keep required appliance ventilation clear.";
+        action.impact =
+          "Capturing cooking pollution near its source can limit what spreads through the home. Filtration does not replace required ventilation or remove every gas.";
+      } else if (profile.indoor === "dust") {
+        action.detail +=
+          " Use a damp cloth or mop instead of dry sweeping; clean gently without making surfaces excessively wet.";
+        action.impact =
+          "Damp cleaning captures settled dust instead of stirring it back into the air. It does not measure or guarantee cleaner indoor air.";
+      } else if (profile.indoor === "smoke") {
+        action.detail +=
+          " Choose a smoke-free ritual instead of burning incense or scented candles; fragrance does not clean the air.";
+        action.impact =
+          "Avoiding indoor burning prevents new combustion particles at their source. A smoke-free alternative adds no burning-related particles.";
+      }
+    }
+    return action;
+  });
 }
 export function validateProfile(value: unknown): Profile | null {
   if (!value || typeof value !== "object") return null;
@@ -271,7 +353,15 @@ export function validateProfile(value: unknown): Profile | null {
     typeof p.sensitive !== "boolean" ||
     !["free", "moderate", "flexible"].includes(p.budget as string) ||
     !["transit", "car", "active", "home"].includes(p.commute as string) ||
-    !["any", "morning", "afternoon", "evening"].includes(p.time as string)
+    !["any", "morning", "afternoon", "evening"].includes(p.time as string) ||
+    (p.household !== undefined &&
+      (typeof p.household !== "string" ||
+        !Object.hasOwn(HOUSEHOLDS, p.household))) ||
+    (p.indoor !== undefined &&
+      !["general", "smoke", "cooking", "dust"].includes(p.indoor as string)) ||
+    (p.community !== undefined &&
+      (typeof p.community !== "string" ||
+        !Object.hasOwn(COMMUNITIES, p.community)))
   )
     return null;
   return {
@@ -279,6 +369,9 @@ export function validateProfile(value: unknown): Profile | null {
     budget: p.budget,
     commute: p.commute,
     time: p.time,
+    household: p.household ?? DEFAULT_PROFILE.household,
+    indoor: p.indoor ?? DEFAULT_PROFILE.indoor,
+    community: p.community ?? DEFAULT_PROFILE.community,
   } as Profile;
 }
 export function demoAir(
@@ -308,27 +401,49 @@ export function isUrgentQuestion(question: string) {
     question,
   );
 }
+export function profileForQuestion(
+  question: string,
+  profile: Profile,
+): Profile {
+  const asksActiveTravel = /cycl|bik|walk/i.test(question);
+  const context = { ...profile };
+  if (asksActiveTravel) context.commute = "active";
+  if (/child|kid|school run/i.test(question)) context.household = "children";
+  if (/grandparent|elder|older adult/i.test(question))
+    context.household = "older";
+  if (/school/i.test(question)) context.community = "school";
+  if (/office|workplace|colleague/i.test(question))
+    context.community = "workplace";
+  if (/cook|kitchen/i.test(question)) context.indoor = "cooking";
+  if (/dust|sweep/i.test(question)) context.indoor = "dust";
+  if (/incense|candle|indoor smoke/i.test(question)) context.indoor = "smoke";
+  if (/no.cost|free|cannot afford|can't afford/i.test(question))
+    context.budget = "free";
+  return context;
+}
 export function guidedReply(
   question: string,
   air: AirData,
   profile: Profile,
 ): string {
-  const asksActiveTravel = /cycl|bik|walk/i.test(question);
-  const plan = makePlan(
-    air,
-    asksActiveTravel ? { ...profile, commute: "active" } : profile,
-  );
   if (isUrgentQuestion(question)) return URGENT_GUIDANCE;
+  const context = profileForQuestion(question, profile);
+  const plan = makePlan(air, context);
   if (/winter|smog|heater|heating|charcoal/i.test(question))
-    return `${plan[0].title}. ${plan[0].detail}\n\nOn cold, smoggy days, avoid adding smoke indoors. Never use a charcoal grill or gas oven to heat a room. Keep required appliance ventilation clear, and follow the manufacturer’s heating instructions.\n\n${plan[1].impact}\n\nThis is rules-based guidance, not generated AI or a weather forecast.`;
-  const selected = /window|indoor|purif|home|budget|ventilat|plant/i.test(
-    question,
-  )
-    ? plan[1]
-    : /commut|cycl|walk|car|travel|bus|metro/i.test(question)
-      ? plan[2]
-      : /society|community|school|neighbour/i.test(question)
-        ? plan[3]
-        : plan[0];
+    return `${CITIES[air.city].name} · ${air.source === "demo" ? "fictional sample" : "displayed estimate"} · US AQI ${air.aqi}\n\n${plan[0].title}. ${plan[0].detail}\n\nAt home: never use charcoal grills or gas ovens for heating. Preserve required ventilation and follow heater instructions. ${plan[1].detail}\n\nLower-emission choice: ${plan[2].detail}\nExpected effect: ${plan[2].impact}\n\nThis is rules-based guidance, not generated AI or a weather forecast.`;
+  if (/family|child|kid|grandparent|elder|plan|routine/i.test(question))
+    return `${CITIES[air.city].name} · ${HOUSEHOLDS[context.household]} · US AQI ${air.aqi}${air.source === "demo" ? " (fictional sample)" : " (displayed estimate)"}\n\n${[plan[0], plan[1], plan[2]].map((p) => `${p.title}\n${p.detail}\nExpected effect: ${p.impact}`).join("\n\n")}\n\nThis is rules-based guidance, not generated AI or medical advice.`;
+  const selected =
+    /window|indoor|purif|home|budget|ventilat|plant|cook|kitchen|dust|sweep|incense|candle/i.test(
+      question,
+    )
+      ? plan[1]
+      : /commut|cycl|walk|car|travel|bus|metro/i.test(question)
+        ? plan[2]
+        : /society|community|school|neighbour|office|workplace|colleague/i.test(
+              question,
+            )
+          ? plan[3]
+          : plan[0];
   return `${selected.title}. ${selected.detail}\n\nWhy: ${selected.reason}\n\n${selected.impact}\n\nThis is a rules-based response using your current settings, not generated AI or medical advice.`;
 }

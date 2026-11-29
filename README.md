@@ -19,7 +19,21 @@ npm run dev
 
 Open the local URL printed by the server. No API key is required for current air-quality estimates, forecasts, personalized plans, sample scenarios, or guided answers.
 
-For a quick evaluation: open **Explore → A high-pollution day**, choose **Personalize → Walking or cycling**, and turn on **Extra care for my household**. The plan moves exercise indoors and suggests less-exposed transport. Try **Explore → A clearer day** to see the decision change. Every sample is visibly labeled and never substituted silently for live data.
+For a quick evaluation: choose **Build my family’s plan → Family with children → Walking or cycling → Cooking fumes → School community**, then **Show my personalized plan**. On a high-pollution day, the plan moves active play indoors, suggests less-exposed travel, tackles cooking fumes, and prepares a school pickup note. Use **Explore → A high-pollution day / A clearer day** to compare decisions. Samples remain explicitly fictional.
+
+## Alignment with Main Challenge 06
+
+| Requirement                                        | User-facing behavior                                                                                                                 | Status                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| GenAI-powered assistant                            | Server-side Gemini interprets the current question and explains an independently computed plan; explicit opt-in and labeled fallback | Integration present; real Gemini generation still requires deployment credentials and a passing live AI check |
+| Families and communities                           | Child/older-adult household profiles plus school, workplace and neighbourhood plans and copyable community drafts                    | Implemented                                                                                                   |
+| Severe winter smog                                 | AQI-dependent activity guidance and a winter routine covering essential trips, heating and ventilation                               | Implemented                                                                                                   |
+| Low-emission routines and sustainable alternatives | Travel/source-control alternatives with “Instead of”, “Try this” and expected effects                                                | Implemented                                                                                                   |
+| Indoor air quality hacks                           | Budget-aware tips tailored to cooking fumes, dust, smoke or general indoor air                                                       | Implemented                                                                                                   |
+| Location and lifestyle                             | Eight city choices, household, sensitivity, travel mode, budget, indoor priority, community and preferred hours                      | Implemented within the documented city coverage                                                               |
+| Direct impact explained                            | Every action distinguishes exposure, indoor sources or emissions; no invented numerical savings                                      | Implemented                                                                                                   |
+
+The website being public, current model data loading, and runtime GenAI working are three separate checks. **A public URL alone does not satisfy the GenAI requirement.**
 
 ## Chosen vertical and persona
 
@@ -29,6 +43,9 @@ For a quick evaluation: open **Explore → A high-pollution day**, choose **Pers
 
 - Four simple sections: Today, My plan, Explore, and Air guide; advanced settings open on demand.
 - One-tap Everyday, Family care, and Active commute profiles, with full preference controls.
+- Assistant entry on the homepage with a visible guided/AI connection status.
+- Household-specific plans, indoor-source preferences, and school/workplace/neighbourhood actions.
+- Explicit alternatives and copyable community notes with data provenance, without exposing household details or posting automatically.
 - Live side-by-side city comparison with timestamps and honest missing-data states.
 - Current US AQI, PM2.5 and PM10 model estimates for eight Indian cities.
 - Next-24-hour forecast, exact accessible data table, and lowest forecast within the user's preferred daytime window.
@@ -38,6 +55,8 @@ For a quick evaluation: open **Explore → A high-pollution day**, choose **Pers
 - Larger status text and explicit reading/fetch timestamps make live estimates and samples easier to distinguish.
 - Plan checkmarks, copy-to-clipboard, and a downloadable plain-text plan with source links.
 - Clearly labeled fictional scenarios, explicit upstream outage state, and rejection of stale readings.
+- An interactive five-level smog simulator changes its illustrated haze and advice with the selected sample AQI; live readings stay unchanged until the user explicitly opens a sample.
+- Short city/cloud entrances, tactile buttons, card hover effects and checklist completion feedback; all nonessential motion respects reduced-motion preferences.
 - Optional server-side Gemini integration with a truthful rules-based fallback.
 - Responsive interface, semantic headings, labeled controls, keyboard focus, skip navigation, chart alternative, and reduced-motion support.
 
@@ -46,7 +65,7 @@ For a quick evaluation: open **Explore → A high-pollution day**, choose **Pers
 1. The air endpoint maps an allowlisted city ID to a fixed Open-Meteo URL and redirects the browser to the official CORS API. Current US AQI, particles, and hourly US AQI come from CAMS model output. Browser delivery avoids concentrating visitors on the hosting provider’s shared outbound IP.
 2. Input validation rejects missing, non-finite, negative, or stale readings. Missing pollutant values remain unavailable, never zero. Hourly gaps are omitted.
 3. A pure decision engine applies US EPA categories: 0–50, 51–100, 101–150, 151–200, 201–300, and 301+. Categories are computed from rounded AQI.
-4. Sensitive households receive stricter activity guidance. Hazardous/very unhealthy conditions move exercise indoors. Active travel is not encouraged when the plan calls for reduced exertion.
+4. Children, older adults and explicitly sensitive households receive stricter activity guidance. Hazardous/very unhealthy conditions move exercise indoors. Active travel is not encouraged when the plan calls for reduced exertion. Stated question context (for example, “my child walks to school”) updates the answer context without changing saved selections.
 5. Forecast selection excludes past hours, hours beyond the next 24 hours, and hours outside the selected daytime window. The lowest remaining value is described as **lower**, never automatically **safe**.
 6. No-cost budgets prioritize source control and cleaning. Other budgets may include properly sized HEPA filtration. Commute advice balances emissions and personal exposure; the app invents no quantified health, AQI, or carbon reduction.
 7. Guided answers run locally. When enabled, the optional AI route validates the displayed browser reading for type, supported city, AQI range, forecast bounds, and freshness, then independently computes the plan. The server does not independently verify that reading’s provenance. It explains context; it does not fetch numbers, change settings, prescribe treatment, or execute tools. The plan remains independently visible.
@@ -67,6 +86,7 @@ For local development, copy `.dev.vars.example` to `.dev.vars`, fill the two val
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `lib/air.ts`            | Types, city allowlist, AQI classification, planner, forecast selection, guided responses |
 | `lib/routines.ts`       | Forecast-aware winter-smog routines                                                      |
+| `lib/community.ts`      | Reviewable community drafts with provenance and no household details                     |
 | `lib/air-data.ts`       | Shared provider URL, strict parser, and browser context validation                       |
 | `lib/air-client.ts`     | Browser loading, 15-minute city cache, and provider cooldown                             |
 | `app/api/air/route.ts`  | Allowlisted redirect to the official public data API                                     |

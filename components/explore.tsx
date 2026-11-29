@@ -7,17 +7,21 @@ import {
   timeLabel,
   type AirData,
   type City,
+  type Profile,
 } from "../lib/air";
 import { loadBrowserAir } from "../lib/air-client";
 import { CitySelect } from "./aircare-ui";
+import { SmogSimulator } from "./smog-simulator";
 export function Explore({
   city,
   preview,
   onToday,
+  profile,
 }: {
   city: City;
   preview: (aqi: number) => void;
   onToday: () => void;
+  profile: Profile;
 }) {
   const [other, setOther] = useState<City>(
     city === "mumbai" ? "bengaluru" : "mumbai",
@@ -66,6 +70,14 @@ export function Explore({
         <h1>Explore your air.</h1>
         <p>Compare two cities, or see how your plan changes with the air.</p>
       </div>
+      <SmogSimulator
+        city={city}
+        profile={profile}
+        onPreview={(aqi) => {
+          preview(aqi);
+          onToday();
+        }}
+      />
       <section className="panel comparison">
         <div className="section-heading">
           <div>

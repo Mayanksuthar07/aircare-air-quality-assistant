@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AirCare — A little care. A better breath.",
+  title: "AirCare — Your family’s winter-smog assistant",
   description:
-    "Know your air. Plan a better day. Personalized air-quality guidance for your home, commute, and community.",
+    "Navigate winter smog with personalized family routines, indoor air hacks, lower-emission choices, and community action. Understand how each choice helps.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

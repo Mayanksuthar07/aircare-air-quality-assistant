@@ -2,6 +2,7 @@ import {
   category,
   bestWindow,
   timeLabel,
+  needsExtraCare,
   type AirData,
   type Profile,
 } from "./air.ts";
@@ -12,7 +13,8 @@ export function winterRoutine(
   now = Date.now() / 1000,
 ) {
   const level = category(air.aqi).level;
-  const high = level >= 4 || (profile.sensitive && level >= 3);
+  const extraCare = needsExtraCare(profile);
+  const high = level >= 4 || (extraCare && level >= 3);
   const best = bestWindow(air.hours, profile, now);
   return [
     {
@@ -20,7 +22,7 @@ export function winterRoutine(
       title: high ? "Move active plans indoors" : "Check before school or work",
       detail: high
         ? "Postpone outdoor exercise. Choose a cleaner indoor space and keep exertion low when air is severe."
-        : `Recheck the forecast before leaving.${profile.sensitive ? " Give children and sensitive family members extra care." : " Keep your routine flexible if pollution rises."}`,
+        : `Recheck the forecast before leaving.${extraCare ? " Give children, older adults and sensitive family members extra care." : " Keep your routine flexible if pollution rises."}`,
     },
     {
       phase: "For essential trips",

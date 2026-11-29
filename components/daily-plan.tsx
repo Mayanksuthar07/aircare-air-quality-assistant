@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   CITIES,
+  HOUSEHOLDS,
   SOURCES,
   category,
   type Action,
@@ -20,6 +21,7 @@ import {
   type Profile,
 } from "../lib/air";
 import { WinterRoutine } from "./winter-routine";
+import { CommunityNote } from "./community-note";
 const impactLabels = {
   activity: "Less exposure",
   home: "Cleaner indoor air",
@@ -75,9 +77,15 @@ export function DailyPlan({
   return (
     <>
       <div className="page-heading">
-        <span className="eyebrow">SMALL STEPS. A BETTER DAY.</span>
-        <h1>Your clean-air checklist.</h1>
-        <p>Four practical actions, tailored to your air and your routine.</p>
+        <span className="eyebrow">YOUR FAMILY’S SMOG-DAY PLAN</span>
+        <h1>Less exposure. Fewer emissions.</h1>
+        <p>
+          {air
+            ? `${CITIES[air.city].name} · ${HOUSEHOLDS[profile.household]} · `
+            : ""}
+          Daily routines, indoor air hacks, and community action—with the
+          expected effect of each choice.
+        </p>
       </div>
       <div className="plan-toolbar">
         <button className="button subtle" onClick={personalize}>
@@ -146,6 +154,13 @@ export function DailyPlan({
                       {checked && <Check size={18} />}
                     </button>
                   </div>
+                  {item.instead && (
+                    <p className="swap-from">
+                      <span>Instead of</span>
+                      {item.instead}
+                    </p>
+                  )}
+                  <span className="swap-to">Try this</span>
                   <h2>{item.title}</h2>
                   <p>{item.detail}</p>
                   <div className="action-effect">
@@ -176,6 +191,20 @@ export function DailyPlan({
               );
             })}
           </div>
+          {done.length === plan.length && (
+            <div className="plan-complete" role="status">
+              <Leaf size={26} />
+              <div>
+                <strong>
+                  Four thoughtful steps. A plan put into practice.
+                </strong>
+                <p>
+                  All steps checked. Keep following current local advisories as
+                  the air changes.
+                </p>
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <div className="empty-state panel">
@@ -185,6 +214,7 @@ export function DailyPlan({
         </div>
       )}
       {air && <WinterRoutine air={air} profile={profile} />}
+      {air && <CommunityNote air={air} profile={profile} />}
       <p className="small-note">
         Expected effects describe how choices can help. They are not measured
         pollution savings or proof that air is safe.

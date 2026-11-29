@@ -7,7 +7,13 @@ import {
   SlidersHorizontal,
   ShieldCheck,
 } from "lucide-react";
-import { CITIES, type City, type Profile } from "../lib/air";
+import {
+  CITIES,
+  HOUSEHOLDS,
+  COMMUNITIES,
+  type City,
+  type Profile,
+} from "../lib/air";
 
 export function Brand() {
   return (
@@ -122,16 +128,38 @@ export function Preferences({
   return (
     <div className="preferences">
       <p>
-        A few details make your recommendations more useful. Your changes apply
-        instantly.
+        Choose who you’re planning for, your daily routine, and a priority at
+        home. Your recommendations update instantly.
       </p>
+      <label className="field-label" htmlFor="household">
+        Who is this plan for?
+      </label>
+      <div className="select-wrap">
+        <select
+          id="household"
+          value={profile.household}
+          onChange={(e) =>
+            onChange({
+              ...profile,
+              household: e.target.value as Profile["household"],
+            })
+          }
+        >
+          {Object.entries(HOUSEHOLDS).map(([value, label]) => (
+            <option value={value} key={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={16} />
+      </div>
       <label className="care-toggle">
         <span>
           <ShieldCheck size={20} />
           <span>
-            Extra care for my household
+            Additional pollution sensitivity
             <small>
-              For children, older adults, or anyone sensitive to pollution.
+              Children and older adults already receive extra-care guidance.
             </small>
           </span>
         </span>
@@ -184,6 +212,49 @@ export function Preferences({
         </select>
         <ChevronDown size={16} />
       </div>
+      <label className="field-label" htmlFor="indoor">
+        What would you like to improve indoors?
+      </label>
+      <div className="select-wrap">
+        <select
+          id="indoor"
+          value={profile.indoor}
+          onChange={(e) =>
+            onChange({
+              ...profile,
+              indoor: e.target.value as Profile["indoor"],
+            })
+          }
+        >
+          <option value="general">Everyday indoor air</option>
+          <option value="smoke">Smoke, incense or candles</option>
+          <option value="cooking">Cooking fumes</option>
+          <option value="dust">Dust and cleaning</option>
+        </select>
+        <ChevronDown size={16} />
+      </div>
+      <label className="field-label" htmlFor="community">
+        Where can you help others?
+      </label>
+      <div className="select-wrap">
+        <select
+          id="community"
+          value={profile.community}
+          onChange={(e) =>
+            onChange({
+              ...profile,
+              community: e.target.value as Profile["community"],
+            })
+          }
+        >
+          {Object.entries(COMMUNITIES).map(([value, label]) => (
+            <option value={value} key={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={16} />
+      </div>
       <label className="field-label" htmlFor="time">
         When do you prefer to go outside?
       </label>
@@ -210,7 +281,7 @@ export function Preferences({
         </p>
       </div>
       <button className="button primary full" onClick={onClose}>
-        All set
+        Show my personalized plan
       </button>
     </div>
   );
@@ -229,16 +300,25 @@ export function CalmLandscape() {
         </linearGradient>
       </defs>
       <rect width="650" height="350" rx="30" fill="url(#sky)" />
-      <circle cx="505" cy="83" r="46" fill="#f5efba" />
-      <path d="M0 238Q150 92 325 224T650 183V350H0" fill="#c6d7b3" />
-      <path d="M0 300Q172 190 327 267T650 214V350H0" fill="url(#hill)" />
+      <circle className="city-sun" cx="505" cy="83" r="46" fill="#f5efba" />
+      <g fill="#abc8bb">
+        <path d="M210 310V163h55v147m18 0V125h65v185m25 0V180h60v130m18 0V145h65v165m22 0V190h65v120" />
+      </g>
+      <g fill="#749d89">
+        <path d="M255 320V238l45-36 45 36v82m20 0V220h83v100m30 0V245l42-34 42 34v75" />
+      </g>
+      <g fill="#dfebd7">
+        <path d="M296 145h12v19h-12zm24 0h12v19h-12zm-24 34h12v19h-12zm24 0h12v19h-12zm143-14h14v20h-14zm27 0h14v20h-14zm-27 36h14v20h-14zm27 0h14v20h-14z" />
+        <path d="M276 250h16v20h-16zm29 0h16v20h-16zm76-12h16v22h-16zm28 0h16v22h-16zm-28 36h16v22h-16zm28 0h16v22h-16z" />
+      </g>
+      <path d="M0 320Q210 296 650 314V350H0" fill="url(#hill)" />
       <path
-        d="M380 350Q375 300 450 285T530 239"
+        d="M245 350Q325 320 650 335"
         stroke="#e6e9c8"
-        strokeWidth="22"
+        strokeWidth="13"
         fill="none"
       />
-      <g fill="#eaf2ed" opacity=".8">
+      <g className="city-clouds" fill="#eaf2ed" opacity=".8">
         <rect x="80" y="70" width="99" height="12" rx="6" />
         <rect x="110" y="59" width="55" height="18" rx="9" />
         <rect x="325" y="111" width="75" height="10" rx="5" />

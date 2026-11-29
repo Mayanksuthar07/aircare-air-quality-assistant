@@ -8,6 +8,7 @@ import {
   guidedReply,
   makePlan,
   category,
+  profileForQuestion,
 } from "../../../lib/air";
 import { validateDisplayedAir } from "../../../lib/air-data";
 
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
     if (!air)
       return json({ error: "Refresh your air reading before asking AI." }, 400);
     const fallback = guidedReply(body.question, air, profile);
+    const questionProfile = profileForQuestion(body.question, profile);
     const config = settings();
     if (!body.useAI || !config.GEMINI_API_KEY || !config.GEMINI_MODEL)
       return json({ answer: fallback, mode: "guided" });
@@ -122,8 +124,9 @@ export async function POST(request: Request) {
                         aqi: air.aqi,
                         category: category(air.aqi).name,
                         time: air.time,
-                        profile,
-                        plan: makePlan(air, profile),
+                        selectedPreferences: profile,
+                        questionContext: questionProfile,
+                        plan: makePlan(air, questionProfile),
                       },
                     }),
                   },

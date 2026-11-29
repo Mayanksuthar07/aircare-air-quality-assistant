@@ -12,6 +12,7 @@ import {
   validateProfile,
   isCity,
   guidedReply,
+  profileForQuestion,
 } from "../lib/air.ts";
 import {
   parseAir,
@@ -19,6 +20,7 @@ import {
   validateDisplayedAir,
 } from "../lib/air-data.ts";
 import { winterRoutine } from "../lib/routines.ts";
+import { communityNote } from "../lib/community.ts";
 const now = Date.parse("2026-11-29T00:00:00Z") / 1000;
 const at = (s: string) => Date.parse(s) / 1000;
 for (const [aqi, level] of [
@@ -233,4 +235,100 @@ test("displayed AI context includes only validated fields, never extra instructi
   assert.equal(result?.aqi, 168);
   assert.deepEqual(result?.hours, [{ time: now + 3600, aqi: 123 }]);
   assert.equal(Object.hasOwn(result!, "instructions"), false);
+});
+
+test("children and older households receive extra care without a second toggle", () => {
+  for (const household of ["children", "older", "mixed"] as const) {
+    const profile = { ...DEFAULT_PROFILE, household, sensitive: false };
+    assert.match(
+      makePlan(demoAir("delhi", 120, now), profile, now)[0].title,
+      /short and light/,
+    );
+    assert.match(
+      winterRoutine(demoAir("delhi", 170, now), profile, now)[0].title,
+      /indoors/,
+    );
+  }
+});
+test("indoor advice responds to the selected source, including no-cost options", () => {
+  for (const [indoor, expected] of [
+    ["cooking", /extractor/],
+    ["dust", /damp cloth/],
+    ["smoke", /smoke-free ritual/],
+  ] as const) {
+    const plan = makePlan(
+      demoAir("delhi", 260, now),
+      { ...DEFAULT_PROFILE, indoor },
+      now,
+    );
+    assert.match(plan[1].detail, expected);
+    assert.doesNotMatch(plan[1].detail, /run a correctly sized/);
+    assert.ok(plan[1].instead);
+  }
+});
+test("school and workplace communities receive different practical actions", () => {
+  const air = demoAir("delhi", 260, now);
+  const school = makePlan(
+    air,
+    { ...DEFAULT_PROFILE, community: "school" },
+    now,
+  )[3];
+  const work = makePlan(
+    air,
+    { ...DEFAULT_PROFILE, community: "workplace" },
+    now,
+  )[3];
+  assert.match(school.title, /school pickup/);
+  assert.match(work.title, /shared commute/);
+  assert.notEqual(school.impact, work.impact);
+});
+test("community drafts preserve fictional provenance and exclude household context", () => {
+  const note = communityNote(demoAir("mumbai", 340, now), {
+    ...DEFAULT_PROFILE,
+    household: "older",
+    sensitive: true,
+    community: "school",
+  });
+  assert.match(note, /FICTIONAL SAMPLE/);
+  assert.match(note, /Mumbai/);
+  assert.match(note, /not an official advisory/);
+  assert.doesNotMatch(note, /Older adults|sensitive:|household/);
+});
+test("new profile fields reject unrecognized values and default for older clients", () => {
+  for (const field of ["household", "indoor", "community"]) {
+    assert.equal(
+      validateProfile({ ...DEFAULT_PROFILE, [field]: "__proto__" }),
+      null,
+    );
+  }
+  assert.equal(
+    validateProfile({ ...DEFAULT_PROFILE, household: ["adults"] }),
+    null,
+  );
+  assert.equal(
+    validateProfile({ ...DEFAULT_PROFILE, community: ["school"] }),
+    null,
+  );
+  const { household, indoor, community, ...legacy } = DEFAULT_PROFILE;
+  assert.deepEqual(validateProfile(legacy), DEFAULT_PROFILE);
+});
+test("family questions use their stated context without changing stored preferences", () => {
+  const profile = { ...DEFAULT_PROFILE };
+  const answer = guidedReply(
+    "Plan for my children",
+    demoAir("delhi", 170, now),
+    profile,
+  );
+  assert.match(answer, /Family with children/);
+  assert.match(answer, /outdoor play indoors/);
+  assert.match(answer, /Expected effect/);
+  assert.deepEqual(profile, DEFAULT_PROFILE);
+  assert.equal(
+    profileForQuestion("Can my child walk to school?", profile).household,
+    "children",
+  );
+  assert.equal(
+    profileForQuestion("Can my child walk to school?", profile).commute,
+    "active",
+  );
 });
